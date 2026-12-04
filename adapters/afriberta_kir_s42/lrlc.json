@@ -1,0 +1,37 @@
+{
+  "model": "afriberta",
+  "dataset": "kinnews",
+  "source": "kir",
+  "labels": [
+    "politics",
+    "sport",
+    "economy",
+    "health",
+    "entertainment",
+    "history",
+    "technology",
+    "tourism",
+    "culture",
+    "fashion",
+    "religion",
+    "environment",
+    "education",
+    "relationship"
+  ],
+  "train_labels": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    11,
+    12,
+    13
+  ],
+  "max_length": 128,
+  "n_train": 3689
+}

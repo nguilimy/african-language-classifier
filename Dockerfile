@@ -1,0 +1,30 @@
+# CPU image of the web app: JavaScript interface + API, trained adapters, language detector and all models.
+#   docker build -t lrl-classifier .
+#   docker run -p 7860:7860 lrl-classifier          then open http://localhost:7860
+# The same image runs on Hugging Face Spaces (Docker SDK), which expects port 7860 and user id 1000.
+FROM python:3.11-slim
+
+RUN useradd -m -u 1000 user
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 TOKENIZERS_PARALLELISM=false \
+    HOME=/home/user HF_HOME=/home/user/hf-cache PORT=7860
+WORKDIR /home/user/app
+
+COPY --chown=user requirements.txt .
+RUN pip install --index-url https://download.pytorch.org/whl/cpu torch \
+ && pip install -r requirements.txt
+
+USER user
+COPY --chown=user src/ src/
+COPY --chown=user webapp/ webapp/
+COPY --chown=user adapters/ adapters/
+COPY --chown=user models/ models/
+COPY --chown=user results/results.jsonl results/results.jsonl
+
+# Bake every model into the image so the site answers without downloading anything at start-up:
+# the two base encoders, the NLLB translator and the zero-shot NLI model ("classify by meaning").
+RUN python -c "from transformers import AutoModelForSequenceClassification as M, AutoTokenizer as T, AutoModelForSeq2SeqLM as S; \
+[ (T.from_pretrained(p), M.from_pretrained(p)) for p in ('castorini/afriberta_base', 'FacebookAI/xlm-roberta-base', 'MoritzLaurer/deberta-v3-base-zeroshot-v2.0') ]; \
+T.from_pretrained('facebook/nllb-200-distilled-600M'); S.from_pretrained('facebook/nllb-200-distilled-600M')"
+
+EXPOSE 7860
+CMD ["sh", "-c", "uvicorn webapp.server:app --host 0.0.0.0 --port ${PORT:-7860}"]

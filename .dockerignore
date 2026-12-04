@@ -1,0 +1,14 @@
+.venv/
+dist/
+cache/
+tests/
+results/*
+!results/results.jsonl
+__pycache__/
+*.pyc
+.pytest_cache/
+hf-cache/
+docs/
+scripts/
+colab_run.ipynb
+*.log

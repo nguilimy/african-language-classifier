@@ -1,0 +1,24 @@
+# Everything the project needs. Install into the project's virtual environment (.venv):
+#   setup.ps1 (Windows) or setup.sh (Linux/macOS) do this for you.
+# requirements-lock.txt has the exact versions that were tested.
+
+# models and training
+torch>=2.2
+transformers>=4.45
+peft>=0.12
+accelerate>=0.33
+sentencepiece          # tokenizers of AfriBERTa / XLM-R / NLLB
+protobuf
+# data
+datasets>=3.0
+pandas>=2.0
+scikit-learn>=1.3      # TF-IDF baseline, language detector, metrics
+joblib
+babel>=2.14            # Unicode CLDR data: which languages are spoken in which country (geography.py)
+matplotlib>=3.8        # report plots
+# web app (webapp/)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+# tests
+pytest
+httpx

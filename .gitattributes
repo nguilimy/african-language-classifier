@@ -1,0 +1,10 @@
+# Normalise line endings: Linux scripts and the Dockerfile must keep LF to run on Colab / Azure.
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.safetensors binary
+*.bin binary
+*.joblib binary

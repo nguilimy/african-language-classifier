@@ -1,0 +1,56 @@
+// Entry point: picks the page from the URL (#/classify, #/results, ...) and draws it into <main>.
+import { icon } from "./ui.js";
+import { moveInk, watch } from "./fx.js";
+import * as home from "./pages/home.js";
+import * as classify from "./pages/classify.js";
+import * as languages from "./pages/languages.js";
+import * as results from "./pages/results.js";
+import * as data from "./pages/data.js";
+import * as train from "./pages/train.js";
+
+const PAGES = { "": home, classify, languages, results, data, train };
+
+let routeId = 0;
+async function route() {
+  const id = ++routeId;
+  const name = location.hash.replace(/^#\/?/, "").split("?")[0];
+  const page = PAGES[name] || home;
+  document.querySelectorAll("#nav a").forEach((a) =>
+    a.classList.toggle("active", a.getAttribute("href") === "#/" + name));
+  moveInk();
+
+  const main = document.getElementById("app");
+  // Let the old page fade out briefly before the new one comes in.
+  const old = main.querySelector(".page");
+  if (old) { old.classList.add("leaving"); await new Promise((r) => setTimeout(r, 160)); }
+  if (id !== routeId) return;   // the user clicked another page meanwhile
+  main.innerHTML = "";
+  const el = document.createElement("div");
+  el.className = "page";
+  main.appendChild(el);
+  window.scrollTo({ top: 0 });
+  await page.render(el);   // every page module exports render(element)
+}
+
+// Light / dark theme, remembered in the browser.
+function setupTheme() {
+  const button = document.getElementById("theme-toggle");
+  const paint = () => {
+    button.innerHTML = icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon");
+  };
+  button.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("theme", next);
+    paint();
+  });
+  paint();
+}
+
+// Nav icons come from the same icon set as the rest of the app.
+document.querySelectorAll("#nav a[data-icon]").forEach((a) => a.insertAdjacentHTML("afterbegin", icon(a.dataset.icon)));
+
+setupTheme();
+watch(document.getElementById("app"));
+window.addEventListener("hashchange", route);
+route();

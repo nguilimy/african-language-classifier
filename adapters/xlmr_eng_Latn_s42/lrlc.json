@@ -1,0 +1,25 @@
+{
+  "model": "xlmr",
+  "dataset": "sib200",
+  "source": "eng_Latn",
+  "labels": [
+    "entertainment",
+    "geography",
+    "health",
+    "politics",
+    "science/technology",
+    "sports",
+    "travel"
+  ],
+  "train_labels": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "max_length": 128,
+  "n_train": 701
+}

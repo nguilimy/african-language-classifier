@@ -1,0 +1,25 @@
+{
+  "model": "afriberta",
+  "dataset": "sib200",
+  "source": "eng_Latn",
+  "labels": [
+    "entertainment",
+    "geography",
+    "health",
+    "politics",
+    "science/technology",
+    "sports",
+    "travel"
+  ],
+  "train_labels": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "shots": 5,
+  "max_length": 128
+}

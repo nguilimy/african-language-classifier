@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#047857">
+  <meta name="description" content="Classify news and messages in African languages and Arabic with LoRA adapters, zero-shot NLI and NLLB translation.">
+  <title>African Language Classifier</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <!-- Fonts load from Google if online; the system font is used otherwise. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="/static/style.css">
+  <script>
+    // Apply the saved theme before the page paints, so it never flashes the wrong colours.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <img src="/static/icon.svg" alt="" width="30" height="30">
+      <span>African Language Classifier<small>Multilingual NLP research</small></span>
+    </a>
+    <nav id="nav">
+      <a href="#/" data-icon="home">Home</a>
+      <a href="#/classify" data-icon="sparkles">Classify</a>
+      <a href="#/languages" data-icon="globe">Languages</a>
+      <a href="#/results" data-icon="chart">Results</a>
+      <a href="#/data" data-icon="database">Datasets</a>
+      <a href="#/train" data-icon="rocket">Train</a>
+    </nav>
+    <div class="top-actions">
+      <button id="theme-toggle" class="icon-btn" title="Switch light / dark" aria-label="Switch light or dark theme"></button>
+      <button id="menu-toggle" class="icon-btn" aria-label="Open the menu" aria-expanded="false" aria-controls="nav">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+    <div class="progress-line"></div>
+  </header>
+
+  <main id="app" aria-live="polite"></main>
+  <footer class="footer">
+    <span><span class="dots"><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i></span>
+      <b>African Language Classifier</b> · LoRA adapters on AfriBERTa &amp; XLM-R</span>
+    <span>Zero-shot &amp; few-shot transfer · NLLB-200 translation · zero-shot NLI labels</span>
+  </footer>
+  <div id="toasts"></div>
+  <div id="tooltip" role="tooltip"></div>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
