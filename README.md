@@ -188,15 +188,20 @@ Hugging Face model id. LoRA settings: `--lora-r 8 --lora-alpha 16 --lora-dropout
 --lora-targets query value`. Use `--max-train`, `--max-test` and `--max-steps` to cap the
 cost of a run.
 
-## Deployment (Azure / AWS)
+## Deployment
 
-The `Dockerfile` packages the whole web app (interface, API, adapters, base models and the
+**Quickest public link (free, from this PC):** `.\start_public.ps1` starts the app and opens a free
+Cloudflare quick tunnel. It prints a `https://<random>.trycloudflare.com` address that works on any PC
+or phone while the window stays open and the PC is awake. The address changes on every start, and
+training is switched off for visitors. Install cloudflared once with `winget install Cloudflare.cloudflared`.
+
+**Permanent hosting (Docker):** the `Dockerfile` packages the whole web app (interface, API, adapters, base models and the
 translation model) into one image. See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step
 Azure Container Apps (South Africa North) and AWS App Runner instructions.
 
 ```bash
 docker build -t lrl-classifier . && docker run -p 7860:7860 lrl-classifier   # then open localhost:7860
-python scripts/deploy_space.py        # public website on Hugging Face Spaces (after: .venv/Scripts/hf auth login)
+python scripts/deploy_space.py        # Hugging Face Spaces (Docker Spaces need a PRO account)
 ```
 
 ## Design choices
@@ -229,6 +234,8 @@ scripts/run.py         command line: zero-shot | few-shot | baseline | report
 scripts/experiments.py runs whole experiment grids (profiles)
 scripts/predict.py     classify text from the command line
 scripts/deploy_space.py publish the web app on Hugging Face Spaces
+scripts/deploy_azure.ps1 publish the web app on Azure Container Apps
+start_public.ps1       share the running app through a free Cloudflare quick tunnel
 scripts/make_colab_zip.py build dist/lrlc_project.zip for colab_run.ipynb
 webapp/server.py       web app backend (FastAPI JSON endpoints)
 webapp/static/         web app interface: index.html, style.css, js/main.js, js/pages/*.js, js/map.js

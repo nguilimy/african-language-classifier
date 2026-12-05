@@ -17,9 +17,22 @@ curl -X POST localhost:8000/api/classify -H "Content-Type: application/json" \
      -d '{"texts": ["Amavubi yatsinze umukino wa gicuti"], "adapter": "afriberta_kir_s42"}'
 ```
 
-## 2. Public website on Hugging Face Spaces (free, recommended)
+## 1b. Public link from this PC (free, no account)
 
-Free CPU Spaces have 16 GB of memory, enough for every model. Training is switched off there (`ALLOW_TRAINING=0`).
+```powershell
+winget install Cloudflare.cloudflared     # once
+.\start_public.ps1                        # prints PUBLIC LINK: https://<random>.trycloudflare.com
+```
+
+The script starts the app with training switched off (`ALLOW_TRAINING=0`) and opens a Cloudflare quick tunnel to it.
+Anyone with the link can use the website; nothing else on the PC is reachable. The link works only while the window is
+open and the PC is awake, it changes on every start, and Cloudflare gives no uptime guarantee. Press Ctrl+C to stop
+both the tunnel and the app. This is good for demos and presentations; use one of the options below for permanent hosting.
+
+## 2. Public website on Hugging Face Spaces
+
+Docker Spaces now need a Hugging Face PRO account (creating one on a free account fails with "402 Payment Required").
+CPU Spaces have 16 GB of memory, enough for every model. Training is switched off there (`ALLOW_TRAINING=0`).
 
 ```bash
 .venv/Scripts/hf auth login                      # once: a token with "write" access from huggingface.co/settings/tokens
