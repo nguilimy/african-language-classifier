@@ -35,6 +35,7 @@ export function watch(main) {
 
 // --------------------------------------------------------------------------- pointer spotlight + ripple
 document.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;            // touch screens have no hover: skip the work
   const card = e.target.closest?.(".card");
   if (!card) return;
   const r = card.getBoundingClientRect();

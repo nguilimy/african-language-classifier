@@ -375,14 +375,19 @@ function panZoom(svg) {
     if (!pointers.has(e.pointerId) || !drag) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const r = svg.getBoundingClientRect();
-    if (pointers.size === 2) {                       // pinch to zoom
+    if (pointers.size === 2) {                       // two fingers: pinch to zoom, move together to pan
       const [a, b] = [...pointers.values()];
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (drag.dist) zoomAt(d / drag.dist, (a.x + b.x) / 2, (a.y + b.y) / 2);
-      drag.dist = d; moved = true; return;
+      const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      if (drag.dist) {
+        zoomAt(d / drag.dist, mx, my);
+        vb = clamp({ ...vb, x: vb.x - (mx - drag.mx) / r.width * vb.w, y: vb.y - (my - drag.my) / r.height * vb.h });
+        apply();
+      }
+      Object.assign(drag, { dist: d, mx, my }); moved = true; return;
     }
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!moved && Math.hypot(dx, dy) < 5) return;
+    if (!moved && e.pointerType === "touch" && Math.abs(dy) > Math.abs(dx)) return;   // an up/down swipe scrolls the page
     if (!moved) svg.setPointerCapture(e.pointerId);
     moved = true; svg.classList.add("dragging");
     vb = clamp({ ...drag.vb, x: drag.vb.x - dx / r.width * vb.w, y: drag.vb.y - dy / r.height * vb.h });
@@ -390,7 +395,10 @@ function panZoom(svg) {
   });
   const end = (e) => {
     pointers.delete(e.pointerId);
-    if (!pointers.size) { drag = null; svg.classList.remove("dragging"); }
+    if (!pointers.size) { drag = null; svg.classList.remove("dragging"); return; }
+    // one finger lifted after a pinch: carry on panning from where the other finger is, without a jump
+    const [rest] = pointers.values();
+    drag = { x: rest.x, y: rest.y, vb: { ...vb }, dist: null };
   };
   svg.addEventListener("pointerup", end);
   svg.addEventListener("pointercancel", end);

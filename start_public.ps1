@@ -1,11 +1,14 @@
 # Share the web app on the internet from this PC with a free Cloudflare quick tunnel.
 #
 #   .\start_public.ps1          -> prints a public link https://<random>.trycloudflare.com that opens on any PC or phone
+#   .\start_public.ps1 -Vercel  -> also publishes the pages on Vercel (fixed address https://<project>.vercel.app)
+#                                  with the /api calls forwarded here; needs  npx vercel login  once
 #   Ctrl+C                      -> closes the link and stops the app
 #
 # The link works only while this window is open and the PC is awake; it changes every time you start it.
 # Training is switched off for visitors (ALLOW_TRAINING=0). Nothing else on this PC is reachable - only the website.
 # Needs cloudflared once:  winget install Cloudflare.cloudflared
+param([switch]$Vercel)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $py = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
@@ -36,6 +39,12 @@ try {
             Write-Host "  PUBLIC LINK:  $($Matches[0])" -ForegroundColor Green
             Write-Host "  (keep this window open; Ctrl+C to stop)" -ForegroundColor Green
             Write-Host ""
+            if ($Vercel -and -not $published) {
+                $published = $true
+                Write-Host "Publishing the pages on Vercel..." -ForegroundColor Cyan
+                Start-Process powershell.exe -NoNewWindow -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass",
+                    "-File", "`"$(Join-Path $PSScriptRoot 'scripts\deploy_vercel.ps1')`"", "-Backend", $Matches[0]   # quoted: the folder name has spaces
+            }
         }
     }
 }

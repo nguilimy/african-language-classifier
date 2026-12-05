@@ -631,8 +631,9 @@ details.explain p { color: var(--text-2); margin: 10px 0 0; animation: page-in .
   .cmap-res { grid-template-columns: 84px 1fr 36px; }
   .cmap-count { width: 100%; }
   .cmap-count div { flex: 1; }
-  .segmented { flex-wrap: nowrap; overflow-x: auto; }
-  .segmented button { white-space: nowrap; }
+  .segmented { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .segmented::-webkit-scrollbar { display: none; }
+  .segmented button { white-space: nowrap; flex: 0 0 auto; scroll-snap-align: start; }
   .result-head { flex-direction: column-reverse; align-items: flex-start; }
   .map-hint { display: none; }
   #toasts { left: 12px; right: 12px; }
@@ -667,3 +668,37 @@ nav a.active { color: var(--primary); }
 .chip.primary { background: var(--primary-soft); }
 ::selection { background: color-mix(in srgb, var(--primary-2) 30%, transparent); }
 .footer .dots i:nth-child(1) { background: var(--glow-1) !important; } .footer .dots i:nth-child(2) { background: var(--glow-2) !important; } .footer .dots i:nth-child(3) { background: var(--glow-3) !important; }
+
+/* ========================================================================== phones and tablets: smooth first */
+/* Touch screens: no "sticky" hover lifts after a tap, no grey tap flash, and press feedback instead. */
+@media (hover: none) {
+  html { -webkit-tap-highlight-color: transparent; }
+  a.card:hover, .card.lift:hover, .stat:hover, .btn:hover, button.chip:hover, .examples button:hover,
+  .map-ctrl button:hover, .cmap-lang:hover, .icon-btn:hover, .brand:hover img,
+  a.card:hover .card-icon, a.card:hover .more svg { transform: none; }
+  a.card:hover::after, .card.lift:hover::after, .stat:hover::before { opacity: 0; }
+  .btn:active, button.chip:active, .map-ctrl button:active, a.card:active, .cmap-lang:active { transform: scale(.97); transition-duration: .08s; }
+}
+/* Small or touch screens: drop the effects that cost the most GPU time while scrolling
+   (live background blur, the rotating blurred aurora, blurred page entrances). Same look, far fewer repaints. */
+@media (max-width: 960px), (hover: none) {
+  :root { --glass: rgba(255, 255, 255, .97); }
+  :root[data-theme="dark"] { --glass: rgba(13, 26, 21, .97); }
+  *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .topbar { background: color-mix(in srgb, var(--surface) 96%, transparent); }
+  th { background: var(--surface-2); }
+  .hero::after { display: none; }
+  .hero, .hero .blob { animation: none; }
+  .hero .blob { filter: none; }
+  .page { animation-name: page-in-lite; animation-duration: .35s; }
+  .card { will-change: auto; }
+  /* 16px text stops iPhones from zooming the page when a field is focused */
+  input[type=text], input[type=number], input[type=search], select, textarea { font-size: 16px; }
+  /* bigger touch targets */
+  .map-ctrl button { width: 42px; height: 42px; }
+  .segmented button { min-height: 40px; }
+  /* one finger scrolls the page up and down; sideways drags and two-finger pinch move the map */
+  .cmap-svg, .cmap-svg svg { touch-action: pan-y; }
+  .cmap-svg svg { cursor: default; }
+}
+@keyframes page-in-lite { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
