@@ -195,12 +195,6 @@ Cloudflare quick tunnel. It prints a `https://<random>.trycloudflare.com` addres
 or phone while the window stays open and the PC is awake. The address changes on every start, and
 training is switched off for visitors. Install cloudflared once with `winget install Cloudflare.cloudflared`.
 
-**Fixed address on Vercel:** `.\start_public.ps1 -Vercel` does the same and also publishes the pages at
-https://african-language-classifier.vercel.app, which forwards its `/api` calls to the models on this PC
-(run `npx vercel login` once). Vercel can't run the models itself: its free functions are limited to about
-250 MB, and the classifier needs PyTorch plus about 5 GB of models. So the address stays the same, but the
-site only answers while this PC is running `start_public.ps1`.
-
 **Permanent hosting (Docker):** the `Dockerfile` packages the whole web app (interface, API, adapters, base models and the
 translation model) into one image. See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step
 Azure Container Apps (South Africa North) and AWS App Runner instructions.
@@ -241,8 +235,7 @@ scripts/experiments.py runs whole experiment grids (profiles)
 scripts/predict.py     classify text from the command line
 scripts/deploy_space.py publish the web app on Hugging Face Spaces
 scripts/deploy_azure.ps1 publish the web app on Azure Container Apps
-start_public.ps1       share the running app through a free Cloudflare quick tunnel (-Vercel: fixed address)
-scripts/deploy_vercel.ps1 publish the pages on Vercel, forwarding /api to the backend
+start_public.ps1       share the running app through a free Cloudflare quick tunnel
 scripts/make_colab_zip.py build dist/lrlc_project.zip for colab_run.ipynb
 webapp/server.py       web app backend (FastAPI JSON endpoints)
 webapp/static/         web app interface: index.html, style.css, js/main.js, js/pages/*.js, js/map.js

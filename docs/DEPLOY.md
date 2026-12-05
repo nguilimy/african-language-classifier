@@ -29,19 +29,6 @@ Anyone with the link can use the website; nothing else on the PC is reachable. T
 open and the PC is awake, it changes on every start, and Cloudflare gives no uptime guarantee. Press Ctrl+C to stop
 both the tunnel and the app. This is good for demos and presentations; use one of the options below for permanent hosting.
 
-### Same, with a fixed address on Vercel
-
-```powershell
-npx vercel login              # once
-.\start_public.ps1 -Vercel    # also prints VERCEL LINK: https://african-language-classifier.vercel.app
-```
-
-Vercel serves the pages, and `/api/*`, `/docs` and `/openapi.json` are forwarded to the tunnel. The models can't run on
-Vercel itself: its free functions are limited to about 250 MB, and PyTorch plus the models need about 5 GB. Because the
-tunnel address changes on every start, `scripts/deploy_vercel.ps1` rebuilds `dist/vercel` (not committed) with the new
-address and redeploys, which takes about 20 seconds. The Vercel address stays the same, but it only answers while this PC
-runs the script. To redeploy by hand: `.\scripts\deploy_vercel.ps1 -Backend https://<x>.trycloudflare.com`.
-
 ## 2. Public website on Hugging Face Spaces
 
 Docker Spaces now need a Hugging Face PRO account (creating one on a free account fails with "402 Payment Required").
