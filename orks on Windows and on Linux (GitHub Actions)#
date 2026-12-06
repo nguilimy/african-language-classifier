@@ -1,0 +1,1 @@
+$tmp = New-Item -ItemType Directory -Force (Join-Path ([IO.Path]::GetTempPath()) "lrlc-aws")   

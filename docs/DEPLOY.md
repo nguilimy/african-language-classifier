@@ -104,6 +104,11 @@ and builds the Dockerfile itself, so push your changes first. No Docker is neede
 | `.\scripts\deploy_aws.ps1 -Delete` | removes the server, the address and the firewall rule |
 | `-Region eu-west-1`, `-InstanceType t3.large` | other region or machine (needs at least 8 GB of memory) |
 
+**Automatic deploys:** `.github/workflows/deploy-aws.yml` runs `deploy_aws.ps1 -Update` on GitHub after every push to
+`main` that changes the app (docs, tests and the deploy scripts themselves don't trigger it). It needs the repository
+secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (GitHub: Settings → Secrets and variables → Actions). You can
+also start it by hand from the Actions tab (**Run workflow**). The site is offline for about 10 minutes during each deploy.
+
 Without `-Domain` the link is plain `http://`, so browsers show "Not secure".
 
 ## Cost and security notes

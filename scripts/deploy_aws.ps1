@@ -31,6 +31,7 @@ $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $aws = (Get-Command aws -ErrorAction SilentlyContinue).Source
 if (-not $aws) { $aws = "C:\Program Files\Amazon\AWSCLIV2\aws.exe" }
+if (-not $Region) { $Region = $env:AWS_REGION }
 if (-not $Region) { $Region = (& $aws configure get region); if (-not $Region) { $Region = "us-east-1" } }
 function Invoke-Aws {
     $ErrorActionPreference = "Continue"           # the CLI writes warnings to stderr; judge by the exit code instead
@@ -134,7 +135,7 @@ cd /opt/app && mkdir -p models
 docker build -t lrl-classifier .
 $runLines
 "@
-$tmp = New-Item -ItemType Directory -Force (Join-Path $env:TEMP "lrlc-aws")
+$tmp = New-Item -ItemType Directory -Force (Join-Path ([IO.Path]::GetTempPath()) "lrlc-aws")   
 $udFile = Join-Path $tmp "user-data.sh"; $bdFile = Join-Path $tmp "disk.json"
 [IO.File]::WriteAllText($udFile, ($userData -replace "`r`n", "`n"), (New-Object Text.UTF8Encoding $false))
 [IO.File]::WriteAllText($bdFile, '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":40,"VolumeType":"gp3","DeleteOnTermination":true}}]',
@@ -175,3 +176,4 @@ while (((Get-Date) - $t0).TotalMinutes -lt 60) {
     Start-Sleep 60
 }
 Write-Host "Still building after 60 minutes. Check the log in the AWS console: EC2 -> $instance -> Actions -> Monitor -> Get system log."
+exit 1   # so an automatic deploy (GitHub Actions) shows as failed

@@ -1,0 +1,42 @@
+# Rebuild the live site on AWS (https://african-language-classifier.duckdns.org) after every push to main that
+# changes the app. It runs the same script as by hand: scripts/deploy_aws.ps1 -Update (new server built from GitHub,
+# same address; the site is offline for about 10 minutes while it builds).
+#
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions): AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY.
+# Run it by hand from the Actions tab ("Run workflow") too.
+name: Deploy to AWS
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:             # changes that don't affect the live site
+      - "**.md"
+      - "docs/**"
+      - "tests/**"
+      - "colab_run.ipynb"
+      - "scripts/make_*.py"
+      - "scripts/deploy_*"
+      - ".github/**"
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits for the running one instead of cutting it off halfway.
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: eu-north-1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the server and wait until the site answers
+        shell: pwsh
+        run: ./scripts/deploy_aws.ps1 -Update
