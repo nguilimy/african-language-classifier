@@ -197,7 +197,7 @@ training is switched off for visitors. Install cloudflared once with `winget ins
 
 **Permanent hosting (Docker):** the `Dockerfile` packages the whole web app (interface, API, adapters, base models and the
 translation model) into one image. See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step
-Azure Container Apps (South Africa North) and AWS App Runner instructions.
+Azure Container Apps and AWS instructions (`.scriptsdeploy_aws.ps1` deploys to AWS in one command).
 
 ```bash
 docker build -t lrl-classifier . && docker run -p 7860:7860 lrl-classifier   # then open localhost:7860
@@ -235,6 +235,7 @@ scripts/experiments.py runs whole experiment grids (profiles)
 scripts/predict.py     classify text from the command line
 scripts/deploy_space.py publish the web app on Hugging Face Spaces
 scripts/deploy_azure.ps1 publish the web app on Azure Container Apps
+scripts/deploy_aws.ps1 publish the web app on AWS (one EC2 server)
 start_public.ps1       share the running app through a free Cloudflare quick tunnel
 scripts/make_colab_zip.py build dist/lrlc_project.zip for colab_run.ipynb
 webapp/server.py       web app backend (FastAPI JSON endpoints)

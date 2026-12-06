@@ -24,8 +24,12 @@ if (-not $az) { $az = "C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" }
 function Invoke-Az { & $az @args; if ($LASTEXITCODE -ne 0) { throw "az $($args[0..2] -join ' ') failed" } }
 
 Set-Location (Split-Path $PSScriptRoot -Parent)
-$sub = & $az account show --query id -o tsv
-if (-not $sub) { throw "Not logged in: run 'az login' first." }
+$sub = & $az account show --query id -o tsv 2>$null
+if (-not $sub) {
+    throw ("No Azure subscription found. 'az login' can succeed without one: the account also needs a subscription to " +
+           "deploy into. Create one (Azure for Students, no card: https://azure.microsoft.com/free/students - or the " +
+           "free account: https://azure.microsoft.com/free), then run 'az login' again and re-run this script.")
+}
 # The registry name must be unique in all of Azure: derive it from the subscription.
 $acr = "lrlc" + ($sub -replace "-", "").Substring(0, 10)
 $envName = "$AppName-env"

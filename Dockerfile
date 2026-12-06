@@ -26,5 +26,10 @@ RUN python -c "from transformers import AutoModelForSequenceClassification as M,
 [ (T.from_pretrained(p), M.from_pretrained(p)) for p in ('castorini/afriberta_base', 'FacebookAI/xlm-roberta-base', 'MoritzLaurer/deberta-v3-base-zeroshot-v2.0') ]; \
 T.from_pretrained('facebook/nllb-200-distilled-600M'); S.from_pretrained('facebook/nllb-200-distilled-600M')"
 
+# The language detector (models/langid.joblib) is not in git: when the image is built from a fresh clone
+# (scripts/deploy_aws.ps1 does that), train it here from SIB-200, then drop the downloaded datasets.
+RUN PYTHONPATH=src python -c "from lrlc.translate import LANGID_PATH as p, build_language_detector as b; p.exists() or b()" \
+ && rm -rf "$HF_HOME/datasets"
+
 EXPOSE 7860
 CMD ["sh", "-c", "uvicorn webapp.server:app --host 0.0.0.0 --port ${PORT:-7860}"]

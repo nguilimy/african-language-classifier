@@ -84,28 +84,31 @@ az containerapp show -n lrl-classifier -g lrlc-rg --query properties.configurati
 `--min-replicas 0` scales to zero when idle, which keeps cost low, but the first request after
 an idle period waits for the model to load. Set it to 1 for a live demo.
 
-## 3b. AWS App Runner
+## 3b. AWS (one EC2 server, one command)
 
-App Runner is not offered in `af-south-1` (Cape Town), so this example uses `eu-west-1`.
-For Cape Town, use ECS Fargate with the same image.
-
-```bash
-aws ecr create-repository --repository-name lrl-classifier --region eu-west-1
-aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin <account>.dkr.ecr.eu-west-1.amazonaws.com
-docker tag lrl-classifier:v1 <account>.dkr.ecr.eu-west-1.amazonaws.com/lrl-classifier:v1
-docker push <account>.dkr.ecr.eu-west-1.amazonaws.com/lrl-classifier:v1
+```powershell
+aws configure                      # once: access key from AWS console -> your name -> Security credentials
+.\scripts\deploy_aws.ps1           # prints AWS LINK: http://<fixed IP>; it answers after about 25-35 minutes
 ```
 
-Then go to **App Runner → Create service → Container registry → Amazon ECR** and set:
-- image: the one you pushed
-- port: `7860`
-- CPU/memory: 2 vCPU / 6 GB
-- health check: HTTP `/api/health`
+The script creates a firewall rule that only allows port 80, then an `m7i-flex.large` server (2 vCPU, 8 GB, Amazon
+Linux 2023) and an Elastic IP, so the address never changes. On first boot the server clones this repository from GitHub
+and builds the Dockerfile itself, so push your changes first. No Docker is needed on your PC. The build log is at
+`/var/log/lrlc-setup.log` on the server.
+
+| Command | What it does |
+|---|---|
+| `.\scripts\deploy_aws.ps1 -Update` | rebuilds from GitHub on a new server, same address |
+| `.\scripts\deploy_aws.ps1 -Stop` / `-Start` | pause or resume the server (no compute charges while stopped) |
+| `.\scripts\deploy_aws.ps1 -Delete` | removes the server, the address and the firewall rule |
+| `-Region eu-west-1`, `-InstanceType t3.large` | other region or machine (needs at least 8 GB of memory) |
+
+The link is plain `http://`, so browsers show "Not secure". Put CloudFront in front of it if you need HTTPS.
 
 ## Cost and security notes
 
-- Both platforms bill while replicas run. Delete the resource group (`az group delete -n lrlc-rg`)
-  or the App Runner service when the demo is over.
+- Both platforms bill while the app runs. When the demo is over, delete the Azure resource group
+  (`az group delete -n lrlc-rg`) or run `.\scripts\deploy_aws.ps1 -Delete`.
 - The endpoint is public. For anything beyond a demo, put an API key or Azure/AWS
   authentication in front of it. If you classify real SMS, don't log message text: SMS is
   personal data under POPIA (South Africa) and Rwanda's data-protection law.
