@@ -1,4 +1,4 @@
-# Normalise line endings: Linux scripts and the Dockerfile must keep LF to run on Colab / Azure.
+# Normalise line endings: Linux scripts and the Dockerfile must keep LF to run on Colab and on the AWS server.
 * text=auto
 *.sh text eol=lf
 Dockerfile text eol=lf

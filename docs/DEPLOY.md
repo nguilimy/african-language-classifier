@@ -1,4 +1,7 @@
-# Deploying the classifier (Hugging Face Spaces, Azure or AWS)
+# Deploying the classifier (AWS)
+
+Live at **https://african-language-classifier.duckdns.org**: one AWS EC2 server, rebuilt automatically after every
+push to `main` (see section 3).
 
 The web app (`webapp/server.py`) serves the interface and a JSON API from one process:
 
@@ -17,34 +20,7 @@ curl -X POST localhost:8000/api/classify -H "Content-Type: application/json" \
      -d '{"texts": ["Amavubi yatsinze umukino wa gicuti"], "adapter": "afriberta_kir_s42"}'
 ```
 
-## 1b. Public link from this PC (free, no account)
-
-```powershell
-winget install Cloudflare.cloudflared     # once
-.\start_public.ps1                        # prints PUBLIC LINK: https://<random>.trycloudflare.com
-```
-
-The script starts the app with training switched off (`ALLOW_TRAINING=0`) and opens a Cloudflare quick tunnel to it.
-Anyone with the link can use the website; nothing else on the PC is reachable. The link works only while the window is
-open and the PC is awake, it changes on every start, and Cloudflare gives no uptime guarantee. Press Ctrl+C to stop
-both the tunnel and the app. This is good for demos and presentations; use one of the options below for permanent hosting.
-
-## 2. Public website on Hugging Face Spaces
-
-Docker Spaces now need a Hugging Face PRO account (creating one on a free account fails with "402 Payment Required").
-CPU Spaces have 16 GB of memory, enough for every model. Training is switched off there (`ALLOW_TRAINING=0`).
-
-```bash
-.venv/Scripts/hf auth login                      # once: a token with "write" access from huggingface.co/settings/tokens
-.venv/Scripts/python scripts/deploy_space.py     # add --private to restrict access
-```
-
-The script creates the Space `<you>/african-language-classifier`, uploads the Dockerfile, code, adapters and language
-detector, and prints the address (`https://<you>-african-language-classifier.hf.space`). The first build takes
-15-20 minutes; run the script again after changes to redeploy. Free Spaces sleep after 48 hours without visitors and wake
-on the next visit (about a minute).
-
-## 2b. Build the container yourself
+## 2. Build the container yourself
 
 ```bash
 docker build -t lrl-classifier:v1 .
@@ -55,36 +31,7 @@ The base models and the translation model are downloaded at build time, so conta
 without network access to Hugging Face. Size the container with **2 vCPU and 6 GB of memory**:
 an adapter's base model needs 1–2 GB and the NLLB translation model about 2.5 GB.
 
-## 3a. Azure Container Apps
-
-**One command:** `az login`, then `.\scripts\deploy_azure.ps1`. It creates the resource group, registry and app,
-builds the image in Azure and prints the public `https://...azurecontainerapps.io` link. Use `-AlwaysOn` on
-presentation day (no wake-up wait) and `-Sleep` afterwards; `az group delete -n lrlc-rg --yes` removes everything.
-The manual steps below do the same thing.
-
-
-`southafricanorth` keeps latency low for African users.
-
-```bash
-az login
-az group create -n lrlc-rg -l southafricanorth
-az acr create -g lrlc-rg -n <yourregistry> --sku Basic
-# Build in Azure, so Docker isn't needed locally:
-az acr build -r <yourregistry> -t lrl-classifier:v1 .
-
-az containerapp env create -n lrlc-env -g lrlc-rg -l southafricanorth
-az containerapp create -n lrl-classifier -g lrlc-rg --environment lrlc-env \
-  --image <yourregistry>.azurecr.io/lrl-classifier:v1 \
-  --registry-server <yourregistry>.azurecr.io --registry-identity system \
-  --target-port 7860 --ingress external --cpu 2 --memory 6Gi \
-  --min-replicas 0 --max-replicas 2
-az containerapp show -n lrl-classifier -g lrlc-rg --query properties.configuration.ingress.fqdn -o tsv
-```
-
-`--min-replicas 0` scales to zero when idle, which keeps cost low, but the first request after
-an idle period waits for the model to load. Set it to 1 for a live demo.
-
-## 3b. AWS (one EC2 server, one command)
+## 3. AWS (one EC2 server, one command)
 
 ```powershell
 aws configure                      # once: access key from AWS console -> your name -> Security credentials
@@ -113,8 +60,8 @@ Without `-Domain` the link is plain `http://`, so browsers show "Not secure".
 
 ## Cost and security notes
 
-- Both platforms bill while the app runs. When the demo is over, delete the Azure resource group
-  (`az group delete -n lrlc-rg`) or run `.\scripts\deploy_aws.ps1 -Delete`.
-- The endpoint is public. For anything beyond a demo, put an API key or Azure/AWS
+- AWS bills while the server runs. Pause it with `.\scripts\deploy_aws.ps1 -Stop` (the site is offline until
+  `-Start`), or run `-Delete` when the project is over to stop all charges.
+- The endpoint is public. For anything beyond a demo, put an API key or AWS
   authentication in front of it. If you classify real SMS, don't log message text: SMS is
   personal data under POPIA (South Africa) and Rwanda's data-protection law.

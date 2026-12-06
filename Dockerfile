@@ -1,7 +1,7 @@
 # CPU image of the web app: JavaScript interface + API, trained adapters, language detector and all models.
 #   docker build -t lrl-classifier .
 #   docker run -p 7860:7860 lrl-classifier          then open http://localhost:7860
-# The same image runs on Hugging Face Spaces (Docker SDK), which expects port 7860 and user id 1000.
+# scripts/deploy_aws.ps1 builds this image on an AWS server straight from a GitHub clone.
 FROM python:3.11-slim
 
 RUN useradd -m -u 1000 user

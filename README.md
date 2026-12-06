@@ -6,7 +6,7 @@ Classify news (or SMS) texts in under-represented African languages, including
 10 Arabic varieties. It works by adapting
 multilingual transformers (**XLM-RoBERTa**, **AfriBERTa**, and DSFSI's Setswana
 **PuoBERTa**) with **LoRA adapters**. A FastAPI service and Dockerfile deploy a
-trained adapter to Azure or AWS.
+trained adapter to AWS (live: https://african-language-classifier.duckdns.org).
 Only about 0.3–0.8 % of the parameters are trained: the LoRA matrices in the attention
 `query`/`value` projections and the classification head. The encoder stays frozen.
 
@@ -190,18 +190,13 @@ cost of a run.
 
 ## Deployment
 
-**Quickest public link (free, from this PC):** `.\start_public.ps1` starts the app and opens a free
-Cloudflare quick tunnel. It prints a `https://<random>.trycloudflare.com` address that works on any PC
-or phone while the window stays open and the PC is awake. The address changes on every start, and
-training is switched off for visitors. Install cloudflared once with `winget install Cloudflare.cloudflared`.
-
-**Permanent hosting (Docker):** the `Dockerfile` packages the whole web app (interface, API, adapters, base models and the
-translation model) into one image. See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step
-Azure Container Apps and AWS instructions (`.\scripts\deploy_aws.ps1` deploys to AWS in one command).
+Live at **https://african-language-classifier.duckdns.org** (AWS EC2, Stockholm). The `Dockerfile` packages the whole
+web app (interface, API, adapters, base models and the translation model) into one image, and
+`.\scripts\deploy_aws.ps1` builds it on an AWS server with a fixed address and HTTPS. Every push to `main` that
+changes the app redeploys automatically (GitHub Actions). See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ```bash
-docker build -t lrl-classifier . && docker run -p 7860:7860 lrl-classifier   # then open localhost:7860
-python scripts/deploy_space.py        # Hugging Face Spaces (Docker Spaces need a PRO account)
+docker build -t lrl-classifier . && docker run -p 7860:7860 lrl-classifier   # run the same image locally: localhost:7860
 ```
 
 ## Design choices
@@ -233,10 +228,8 @@ src/lrlc/              the project's Python package
 scripts/run.py         command line: zero-shot | few-shot | baseline | report
 scripts/experiments.py runs whole experiment grids (profiles)
 scripts/predict.py     classify text from the command line
-scripts/deploy_space.py publish the web app on Hugging Face Spaces
-scripts/deploy_azure.ps1 publish the web app on Azure Container Apps
-scripts/deploy_aws.ps1 publish the web app on AWS (one EC2 server)
-start_public.ps1       share the running app through a free Cloudflare quick tunnel
+scripts/deploy_aws.ps1 publish the web app on AWS (one EC2 server); .github/workflows runs it on every push
+scripts/make_og_image.py draw the link-preview image and app icons
 scripts/make_colab_zip.py build dist/lrlc_project.zip for colab_run.ipynb
 webapp/server.py       web app backend (FastAPI JSON endpoints)
 webapp/static/         web app interface: index.html, style.css, js/main.js, js/pages/*.js, js/map.js

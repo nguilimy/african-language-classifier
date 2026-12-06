@@ -11,7 +11,7 @@ The browser loads static/index.html once. After that every screen asks these JSO
     GET  /api/results      experiment results for one dataset (charts)
     GET  /api/examples     labelled examples from a dataset (data browser)
     GET  /api/train        status of the current training run;  POST starts one, POST /api/train/stop stops it
-    GET  /api/health       liveness probe for Azure Container Apps / AWS App Runner
+    GET  /api/health       liveness probe (used by the AWS deploy script)
 """
 from __future__ import annotations
 
