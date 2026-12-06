@@ -135,7 +135,7 @@ cd /opt/app && mkdir -p models
 docker build -t lrl-classifier .
 $runLines
 "@
-$tmp = New-Item -ItemType Directory -Force (Join-Path ([IO.Path]::GetTempPath()) "lrlc-aws")   
+$tmp = New-Item -ItemType Directory -Force (Join-Path ([IO.Path]::GetTempPath()) "lrlc-aws")   # works on Windows and on Linux (GitHub Actions)
 $udFile = Join-Path $tmp "user-data.sh"; $bdFile = Join-Path $tmp "disk.json"
 [IO.File]::WriteAllText($udFile, ($userData -replace "`r`n", "`n"), (New-Object Text.UTF8Encoding $false))
 [IO.File]::WriteAllText($bdFile, '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":40,"VolumeType":"gp3","DeleteOnTermination":true}}]',
