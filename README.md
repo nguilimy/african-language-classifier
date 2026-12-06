@@ -197,7 +197,7 @@ training is switched off for visitors. Install cloudflared once with `winget ins
 
 **Permanent hosting (Docker):** the `Dockerfile` packages the whole web app (interface, API, adapters, base models and the
 translation model) into one image. See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step
-Azure Container Apps and AWS instructions (`.scriptsdeploy_aws.ps1` deploys to AWS in one command).
+Azure Container Apps and AWS instructions (`.\scripts\deploy_aws.ps1` deploys to AWS in one command).
 
 ```bash
 docker build -t lrl-classifier . && docker run -p 7860:7860 lrl-classifier   # then open localhost:7860
