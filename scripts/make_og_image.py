@@ -1,8 +1,9 @@
 """Render the link-preview image (webapp/static/og-image.jpg, 1200x630) and the app icons
 (apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png).
 
-    pip install playwright && playwright install chromium     # once; not part of requirements.txt
-    python scripts/make_og_image.py
+    .venv/Scripts/python -m pip install playwright             # once; not part of requirements.txt
+    .venv/Scripts/python -m playwright install chromium        # once, if no Playwright browser is on this PC yet
+    .venv/Scripts/python scripts/make_og_image.py
 
 Run it again if the site name changes: the address is printed on the image and set in index.html.
 """
