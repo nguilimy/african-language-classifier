@@ -99,11 +99,12 @@ and builds the Dockerfile itself, so push your changes first. No Docker is neede
 | Command | What it does |
 |---|---|
 | `.\scripts\deploy_aws.ps1 -Update` | rebuilds from GitHub on a new server, same address |
+| `.\scripts\deploy_aws.ps1 -Domain name.duckdns.org` | serves the site at `https://name.duckdns.org` (free name from duckdns.org pointed at the server's IP; Caddy gets the HTTPS certificate) |
 | `.\scripts\deploy_aws.ps1 -Stop` / `-Start` | pause or resume the server (no compute charges while stopped) |
 | `.\scripts\deploy_aws.ps1 -Delete` | removes the server, the address and the firewall rule |
 | `-Region eu-west-1`, `-InstanceType t3.large` | other region or machine (needs at least 8 GB of memory) |
 
-The link is plain `http://`, so browsers show "Not secure". Put CloudFront in front of it if you need HTTPS.
+Without `-Domain` the link is plain `http://`, so browsers show "Not secure".
 
 ## Cost and security notes
 

@@ -3,6 +3,10 @@
 #   aws configure                      # once: an access key from AWS console -> your name -> Security credentials
 #   .\scripts\deploy_aws.ps1           # first deploy: prints the link; the site answers after about 25-35 minutes
 #   .\scripts\deploy_aws.ps1 -Update   # after pushing changes to GitHub: replaces the server, same address
+#   .\scripts\deploy_aws.ps1 -Update -Domain myname.duckdns.org
+#                                      # serve the site at https://myname.duckdns.org (a free name from duckdns.org,
+#                                      # pointed at the server's IP first). HTTPS certificates are automatic (Caddy),
+#                                      # and later -Update runs keep the name.
 #   .\scripts\deploy_aws.ps1 -Stop     # pause the server (stops compute charges; the address is kept)
 #   .\scripts\deploy_aws.ps1 -Start    # resume it (the site answers again after about 2 minutes)
 #   .\scripts\deploy_aws.ps1 -Delete   # remove everything this script created (stops all charges)
@@ -17,6 +21,7 @@ param(
     [string]$InstanceType = "m7i-flex.large",
     [string]$Name = "african-language-classifier",
     [string]$Repo = "",
+    [string]$Domain = "",
     [switch]$Update,
     [switch]$Stop,
     [switch]$Start,
@@ -48,7 +53,18 @@ $instance = "$instance".Trim()
 $eip = "$(Invoke-Aws ec2 describe-addresses --filters $filter --query 'Addresses[0].AllocationId')".Trim()
 if ($eip -eq "None") { $eip = "" }
 
+# A name set by an earlier -Domain deploy is kept on the server's tags.
+$savedDomain = ""
+if ($instance) {
+    $savedDomain = "$(Invoke-Aws ec2 describe-tags --filters "Name=resource-id,Values=$instance" "Name=key,Values=Domain" --query 'Tags[0].Value')".Trim()
+    if ($savedDomain -eq "None") { $savedDomain = "" }
+}
+if (-not $Domain) { $Domain = $savedDomain }
+$Domain = $Domain.Trim().ToLower() -replace "^https?://", "" -replace "/.*$", ""
+if ($instance -and $Domain -ne $savedDomain -and -not ($Stop -or $Start -or $Delete)) { $Update = $true }   # new name: rebuild
+
 function Show-Link {
+    if ($Domain) { return "https://$Domain" }
     $ip = "$(Invoke-Aws ec2 describe-addresses --allocation-ids $eip --query 'Addresses[0].PublicIp')".Trim()
     return "http://$ip"
 }
@@ -79,16 +95,31 @@ if ($instance -and -not $Update) {
 
 # ------------------------------------------------------------------------------------------------ deploy
 if (-not $Repo) { $Repo = (git remote get-url origin).Trim() }
-Write-Host "== 1/4 Firewall: allow web traffic (port 80) only" -ForegroundColor Cyan
+Write-Host "== 1/4 Firewall: allow web traffic only (ports 80 and 443)" -ForegroundColor Cyan
 $sg = "$(Invoke-Aws ec2 describe-security-groups --filters $filter --query 'SecurityGroups[0].GroupId')".Trim()
 if (-not $sg -or $sg -eq "None") {
     $sg = "$(Invoke-Aws ec2 create-security-group --group-name "$Name-web" --description "Web access for $Name" `
         --tag-specifications "ResourceType=security-group,Tags=[{Key=App,Value=$Name}]" --query GroupId)".Trim()
     Invoke-Aws ec2 authorize-security-group-ingress --group-id $sg --protocol tcp --port 80 --cidr 0.0.0.0/0 | Out-Null
 }
+if ($Domain) {   # HTTPS as well; an "already exists" answer is fine
+    $ErrorActionPreference = "Continue"
+    & $aws ec2 authorize-security-group-ingress --region $Region --group-id $sg --protocol tcp --port 443 --cidr 0.0.0.0/0 2>&1 | Out-Null
+    $ErrorActionPreference = "Stop"
+}
 
 Write-Host "== 2/4 Server: $InstanceType with Amazon Linux 2023" -ForegroundColor Cyan
 $ami = "$(Invoke-Aws ssm get-parameters --names /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query 'Parameters[0].Value')".Trim()
+if ($Domain) {
+    # Caddy answers on ports 80/443 for the name, gets a free Let's Encrypt certificate and forwards to the app.
+    $runLines = @"
+docker network create web
+docker run -d --name lrl --restart always --network web -e ALLOW_TRAINING=0 lrl-classifier
+docker run -d --name caddy --restart always --network web -p 80:80 -p 443:443 -v caddy_data:/data caddy:2 caddy reverse-proxy --from $Domain --to lrl:7860
+"@
+} else {
+    $runLines = "docker run -d --name lrl --restart always -p 80:7860 -e ALLOW_TRAINING=0 lrl-classifier"
+}
 $userData = @"
 #!/bin/bash
 # Runs once on the new server. Progress: /var/log/lrlc-setup.log
@@ -101,17 +132,18 @@ systemctl enable --now docker
 git clone --depth 1 $Repo /opt/app
 cd /opt/app && mkdir -p models
 docker build -t lrl-classifier .
-docker run -d --name lrl --restart always -p 80:7860 -e ALLOW_TRAINING=0 lrl-classifier
+$runLines
 "@
 $tmp = New-Item -ItemType Directory -Force (Join-Path $env:TEMP "lrlc-aws")
 $udFile = Join-Path $tmp "user-data.sh"; $bdFile = Join-Path $tmp "disk.json"
 [IO.File]::WriteAllText($udFile, ($userData -replace "`r`n", "`n"), (New-Object Text.UTF8Encoding $false))
 [IO.File]::WriteAllText($bdFile, '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":40,"VolumeType":"gp3","DeleteOnTermination":true}}]',
     (New-Object Text.UTF8Encoding $false))
+$domainTag = if ($Domain) { ",{Key=Domain,Value=$Domain}" } else { "" }
 $old = $instance
 $instance = "$(Invoke-Aws ec2 run-instances --image-id $ami --instance-type $InstanceType --security-group-ids $sg `
     --user-data "file://$udFile" --block-device-mappings "file://$bdFile" --metadata-options HttpTokens=required `
-    --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$Name},{Key=App,Value=$Name}]" `
+    --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$Name},{Key=App,Value=$Name}$domainTag]" `
     --query 'Instances[0].InstanceId')".Trim()
 Write-Host "   server $instance starting..."
 Invoke-Aws ec2 wait instance-running --instance-ids $instance | Out-Null
