@@ -50,7 +50,30 @@ function setupTheme() {
 // Nav icons come from the same icon set as the rest of the app.
 document.querySelectorAll("#nav a[data-icon]").forEach((a) => a.insertAdjacentHTML("afterbegin", icon(a.dataset.icon)));
 
+// Installable app: browsers that support it fire "beforeinstallprompt"; the Install button appears only then
+// (and never inside the installed app window).
+function setupInstall() {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  const button = document.getElementById("install-app");
+  let prompt = null;
+  button.innerHTML = `${icon("download")}<span>Install app</span>`;
+  addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    prompt = e;
+    button.hidden = false;
+  });
+  button.addEventListener("click", async () => {
+    if (!prompt) return;
+    prompt.prompt();
+    await prompt.userChoice;
+    prompt = null;
+    button.hidden = true;
+  });
+  addEventListener("appinstalled", () => { button.hidden = true; });
+}
+
 setupTheme();
+setupInstall();
 watch(document.getElementById("app"));
 window.addEventListener("hashchange", route);
 route();

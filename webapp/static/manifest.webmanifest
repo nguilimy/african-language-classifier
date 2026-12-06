@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "African Language Classifier",
+  "short_name": "AfriClassify",
+  "description": "Understand news and messages in 52 African languages and 9 Arabic varieties: topic, tone and meaning in English.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#f4f8f5",
+  "theme_color": "#047857",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    { "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Classify a message", "url": "/#/classify", "icons": [{ "src": "/static/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Languages map", "url": "/#/languages", "icons": [{ "src": "/static/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

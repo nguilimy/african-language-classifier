@@ -702,3 +702,9 @@ nav a.active { color: var(--primary); }
   .cmap-svg svg { cursor: default; }
 }
 @keyframes page-in-lite { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ========================================================================== install-app button (top bar) */
+.install-btn { padding: 0 14px; height: 40px; font-size: .88rem; gap: 7px; white-space: nowrap; }
+.install-btn[hidden] { display: none; }
+.install-btn svg.icon { width: 17px; height: 17px; }
+@media (max-width: 640px) { .install-btn span { display: none; } .install-btn { width: 40px; padding: 0; justify-content: center; } }

@@ -1,4 +1,5 @@
-"""Render the link-preview image (webapp/static/og-image.jpg, 1200x630) and the home-screen icon (apple-touch-icon.png).
+"""Render the link-preview image (webapp/static/og-image.jpg, 1200x630) and the app icons
+(apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png).
 
     pip install playwright && playwright install chromium     # once; not part of requirements.txt
     python scripts/make_og_image.py
@@ -70,17 +71,34 @@ p.sub {{ font-size: 23px; line-height: 1.45; color: rgba(255,255,255,.84); margi
 </body></html>"""
 tmp = Path(tempfile.mkdtemp()) / "og.html"; tmp.write_text(html, encoding="utf-8")
 
-icon_html = f"""<!DOCTYPE html><html><body style="margin:0;width:180px;height:180px;background:linear-gradient(135deg,#047857,#10a36f,#14b8a6);display:grid;place-items:center">
-<svg width="150" height="150" viewBox="6 6 36 36"><path d="M15 33 L24 13 L33 33 M18.5 26 H29.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="14" r="3" fill="#FACC15"/></svg></body></html>"""
-itmp = tmp.with_name("icon.html"); itmp.write_text(icon_html, encoding="utf-8")
+# Square app icons. "bleed": the gradient fills the square (home screens and maskable icons crop it themselves);
+# otherwise a rounded tile on a transparent background (desktop app icon, taskbar).
+MARK = ('<path d="M15 33 L24 13 L33 33 M18.5 26 H29.5" stroke="#fff" stroke-width="3.2" fill="none" '
+        'stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="14" r="3" fill="#FACC15"/>')
+GRAD = "linear-gradient(135deg,#047857,#10a36f,#14b8a6)"
+def icon_page(size: int, bleed: bool, mark: float) -> str:
+    tile = (f"width:{size}px;height:{size}px;background:{GRAD}" if bleed else
+            f"width:{size * .88:.0f}px;height:{size * .88:.0f}px;border-radius:{size * .22:.0f}px;background:{GRAD};"
+            f"box-shadow:0 {size * .02:.0f}px {size * .05:.0f}px rgba(0,0,0,.25)")
+    m = size * mark
+    return (f'<!DOCTYPE html><html><body style="margin:0;width:{size}px;height:{size}px;display:grid;place-items:center;background:transparent">'
+            f'<div style="{tile};display:grid;place-items:center"><svg width="{m:.0f}" height="{m:.0f}" viewBox="6 6 36 36">{MARK}</svg></div></body></html>')
+ICONS = {  # file: (size, bleed, mark size as a share of the icon)
+    "apple-touch-icon.png": (180, True, .83),
+    "icon-192.png": (192, False, .7),
+    "icon-512.png": (512, False, .7),
+    "icon-maskable-512.png": (512, True, .6),   # logo inside the 80% safe zone
+}
 
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={"width": 1200, "height": 630})
     pg.goto(tmp.as_uri()); pg.wait_for_timeout(1500)
     pg.screenshot(path=str(static / "og-image.jpg"), type="jpeg", quality=88)
-    pg = b.new_page(viewport={"width": 180, "height": 180})
-    pg.goto(itmp.as_uri()); pg.wait_for_timeout(300)
-    pg.screenshot(path=str(static / "apple-touch-icon.png"))
+    for name, (size, bleed, mark) in ICONS.items():
+        page_file = tmp.with_name(f"icon-{size}.html"); page_file.write_text(icon_page(size, bleed, mark), encoding="utf-8")
+        pg = b.new_page(viewport={"width": size, "height": size})
+        pg.goto(page_file.as_uri()); pg.wait_for_timeout(200)
+        pg.screenshot(path=str(static / name), omit_background=True)
     b.close()
-print("ok", (static / "og-image.jpg").stat().st_size // 1024, "KB")
+print("ok", (static / "og-image.jpg").stat().st_size // 1024, "KB +", ", ".join(ICONS))
