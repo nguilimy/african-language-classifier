@@ -135,6 +135,7 @@
 | sib200 | afriberta | zero-shot | swh_Latn | cjk_Latn | 0 | 18.2 ± 0.0 | 30.4 | 1 | 204 |
 | sib200 | afriberta | zero-shot | swh_Latn | dik_Latn | 0 | 18.1 ± 0.0 | 31.4 | 1 | 204 |
 | sib200 | afriberta | zero-shot | swh_Latn | dyu_Latn | 0 | 15.3 ± 0.0 | 29.9 | 1 | 204 |
+| sib200 | afriberta | few-shot | - | eng_Latn | 5 | 56.4 ± 0.0 | 56.9 | 1 | 204 |
 | sib200 | afriberta | zero-shot | swh_Latn | ewe_Latn | 0 | 20.4 ± 0.0 | 33.3 | 1 | 204 |
 | sib200 | afriberta | zero-shot | swh_Latn | fon_Latn | 0 | 21.5 ± 0.0 | 32.4 | 1 | 204 |
 | sib200 | afriberta | zero-shot | swh_Latn | fuv_Latn | 0 | 23.9 ± 0.0 | 35.8 | 1 | 204 |

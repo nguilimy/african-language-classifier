@@ -134,6 +134,7 @@ sib200,afriberta,zero-shot,swh_Latn,bem_Latn,0,204,19.57,0.0,31.37,1
 sib200,afriberta,zero-shot,swh_Latn,cjk_Latn,0,204,18.25,0.0,30.39,1
 sib200,afriberta,zero-shot,swh_Latn,dik_Latn,0,204,18.05,0.0,31.37,1
 sib200,afriberta,zero-shot,swh_Latn,dyu_Latn,0,204,15.31,0.0,29.9,1
+sib200,afriberta,few-shot,-,eng_Latn,5,204,56.39,0.0,56.86,1
 sib200,afriberta,zero-shot,swh_Latn,ewe_Latn,0,204,20.35,0.0,33.33,1
 sib200,afriberta,zero-shot,swh_Latn,fon_Latn,0,204,21.48,0.0,32.35,1
 sib200,afriberta,zero-shot,swh_Latn,fuv_Latn,0,204,23.91,0.0,35.78,1
