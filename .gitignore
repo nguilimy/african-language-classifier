@@ -8,3 +8,4 @@ results/*.log
 results/*.err
 models/
 cache/
+lrlc_outputs.zip
