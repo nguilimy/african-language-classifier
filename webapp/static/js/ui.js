@@ -22,6 +22,7 @@ const PATHS = {
   x: "M18 6L6 18M6 6l12 12",
   arrow: "M5 12h14M13 6l6 6-6 6",
   upload: "M12 16V4M7 9l5-5 5 5M4 20h16",
+  mic: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM19 11a7 7 0 0 1-14 0M12 18v3",
   download: "M12 4v12M7 11l5 5 5-5M4 20h16",
   play: "M7 4v16l13-8z",
   stop: "M6 6h12v12H6z",

@@ -1,8 +1,10 @@
 // Classify: (1) by meaning - any labels (crime, jokes, threats, your own) in any language, zero-shot;
 // (2) with a trained adapter (its dataset's labels), (3) test an adapter on real labelled data,
 // (4) on every language of its dataset, or (5) classify a CSV file with an adapter.
+// Modes 1 and 2 also take speech (voice.js): it is written out with Whisper, then classified like typed text.
 import { get, overview, post } from "../api.js";
 import { spokenMap } from "../map.js";
+import { voiceInput } from "../voice.js";
 import {
   barList, esc, growBars, icon, labelIcon, loading, options, pageHead, pct, segmented, toast,
 } from "../ui.js";
@@ -108,6 +110,7 @@ function typeMode(body, a) {
   const text = body.querySelector("#text");
   text.value = state.text;
   text.oninput = () => { state.text = text.value; };
+  voiceInput(text, { language: () => body.querySelector("#lang").value });
   body.querySelectorAll("[data-sample]").forEach((b) => b.onclick = () => {
     text.value = state.text = SAMPLES[b.dataset.sample][1];
     body.querySelector("#truth").innerHTML = "";
@@ -321,6 +324,7 @@ async function openMode(body) {
   const text = body.querySelector("#text");
   text.value = state.text;
   text.oninput = () => { state.text = text.value; };
+  voiceInput(text);
   const drawLabels = () => {
     body.querySelector("#labels").innerHTML = openLabels.map((l, i) =>
       `<button type="button" data-i="${i}" class="${l.on ? "active" : ""}" data-tip="${esc(l.hint || "Your own label")}">${esc(l.name)}</button>`).join("");

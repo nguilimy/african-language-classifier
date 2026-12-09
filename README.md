@@ -112,7 +112,7 @@ On a CPU, AfriBERTa-base runs about 3 s and XLM-R-base about 4 s per training st
 | Page | What you can do |
 |---|---|
 | **Home** | What the project does, headline numbers, a map of where every language is spoken, best zero-shot results. |
-| **Classify** | **Any label**: score a text in any language against labels no adapter was trained on (crime / violence, threat, joke, hate speech, sensitive content, … or labels you type, or the labels of your own CSV), with sensitive content flagged. Or pick a trained adapter, then: **type a message** (one per line for several), and get the label in English with its meaning, the confidence, the probability of every label, the detected language and the **English translation** of the text; **test on real data** (accuracy, macro-F1, correct answers per label, examples); **all languages** (test the adapter on every language of its dataset); **upload a CSV** and download the predictions. |
+| **Classify** | Type, paste or **speak** a message (or upload a recording). **Any label**: score a text in any language against labels no adapter was trained on (crime / violence, threat, joke, hate speech, sensitive content, … or labels you type, or the labels of your own CSV), with sensitive content flagged. Or pick a trained adapter, then: **type a message** (one per line for several), and get the label in English with its meaning, the confidence, the probability of every label, the detected language and the **English translation** of the text; **test on real data** (accuracy, macro-F1, correct answers per label, examples); **all languages** (test the adapter on every language of its dataset); **upload a CSV** and download the predictions. |
 | **Languages** | All 63 languages in one table with the datasets that have each one and its best zero-shot score; click a language (or its dot on the map) for its details and usable adapters. |
 | **Results** | Zero-shot macro-F1 for every language, few-shot learning curves (mean ± std over seeds, zero-shot reference lines), every run as a table and CSV. |
 | **Datasets** | Browse the labelled examples of every dataset and language, filter by label or word; each example shows its label in English and **its meaning in English** (exact English sentence for SIB-200, NLLB translation otherwise). |
@@ -124,6 +124,13 @@ On a CPU, AfriBERTa-base runs about 3 s and XLM-R-base about 4 s per training st
    related languages (Twi/Akan, Kinyarwanda/Kirundi, isiZulu/isiXhosa). You can also choose the language.
 2. *What does it mean?* Meta's NLLB-200 (distilled 600M) translates it into English. Long articles:
    the first four sentences. Translations are cached in `cache/`.
+
+**Speech** (`src/lrlc/speech.py`, `webapp/static/js/voice.js`): on the Classify page, **Speak** records the
+microphone and **Audio file** takes a recording (MP3, WAV, M4A, OGG; up to 60 s). The browser converts it to
+16 kHz WAV and OpenAI's Whisper (small) writes it out; the text goes into the text box and is classified exactly
+like typed text (language, English meaning, labels). Whisper understands about 99 languages, among them Swahili,
+Hausa, Yoruba, Somali, Amharic, Lingala, Shona, Afrikaans, Malagasy, Arabic, French and English, but not
+Kinyarwanda or Kirundi. On the server it takes a few seconds per short recording.
 
 **Any label (open labels)** (`src/lrlc/open_labels.py`): a trained adapter can only choose among the
 labels of its dataset (MasakhaNEWS has no "crime"). For other labels the text is translated to English
@@ -221,6 +228,7 @@ src/lrlc/              the project's Python package
   baseline.py          character n-gram TF-IDF + logistic regression
   inference.py         Classifier: a saved adapter -> probabilities (used by web app and CLI)
   translate.py         language detection + NLLB translation to English
+  speech.py            speech to text with Whisper (voice input)
   open_labels.py       any label (crime, joke, threat, your own) with a zero-shot NLI model
   catalog.py           names: languages, datasets, models, labels in plain English
   geography.py         which languages are spoken in which countries (Unicode CLDR + national laws)
@@ -232,7 +240,7 @@ scripts/deploy_aws.ps1 publish the web app on AWS (one EC2 server); .github/work
 scripts/make_og_image.py draw the link-preview image and app icons
 scripts/make_colab_zip.py build dist/lrlc_project.zip for colab_run.ipynb
 webapp/server.py       web app backend (FastAPI JSON endpoints)
-webapp/static/         web app interface: index.html, style.css, js/main.js, js/pages/*.js, js/map.js
+webapp/static/         web app interface: index.html, style.css, js/main.js, js/pages/*.js, js/map.js, js/voice.js
 docs/CODE_TOUR.md      how the code fits together, for presenting
 docs/DEPLOY.md         deployment guide
 tests/                 unit and API tests

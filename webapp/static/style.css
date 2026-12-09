@@ -708,3 +708,17 @@ nav a.active { color: var(--primary); }
 .install-btn[hidden] { display: none; }
 .install-btn svg.icon { width: 17px; height: 17px; }
 @media (max-width: 640px) { .install-btn span { display: none; } .install-btn { width: 40px; padding: 0; justify-content: center; } }
+
+/* ========================================================================== voice input (classify page) */
+.voice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 4px; }
+.voice .btn { padding: 8px 14px; font-size: .88rem; gap: 7px; }
+.voice .btn svg.icon { width: 17px; height: 17px; }
+.voice-status { flex: 1 1 220px; color: var(--text-2); font-size: .86rem; line-height: 1.45; }
+.voice-status svg.icon { width: 16px; height: 16px; color: var(--primary); vertical-align: -3px; margin-right: 4px; }
+.voice-status .spinner { margin-right: 6px; }
+.voice-rec.recording { background: #dc2626; border-color: #dc2626; color: #fff; }
+.voice-rec.recording::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: live 1.4s infinite; }
+.voice-rec.recording svg.icon { display: none; }
+.voice-level { width: 90px; height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.voice-level[hidden] { display: none; }
+.voice-level i { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-2)); transform-origin: left; transform: scaleX(0); transition: transform .08s linear; }

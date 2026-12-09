@@ -10,6 +10,7 @@ The web app (`webapp/server.py`) serves the interface and a JSON API from one pr
 | GET | `/` | the web interface |
 | GET | `/api/health` | liveness / health probe |
 | POST | `/api/classify` | `{"texts": ["..."], "adapter": "afriberta_kir_s42"}` → labels in English with probabilities, language, English meaning |
+| POST | `/api/transcribe` | body: 16 kHz 16-bit WAV (`?language=swa` optional) → `{"text", "language", "seconds"}` (Whisper) |
 | GET | `/docs` | interactive API documentation (Swagger UI) |
 
 ## 1. Run locally

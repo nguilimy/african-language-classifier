@@ -7,6 +7,7 @@ The browser loads static/index.html once. After that every screen asks these JSO
     GET  /api/overview     languages, datasets, adapters and headline numbers (home page)
     POST /api/classify     topic/intent of texts, their language and their English meaning
     POST /api/translate    English meaning of one text
+    POST /api/transcribe   speech (16 kHz WAV body) to text with Whisper; the text is then classified like typed text
     POST /api/evaluate     accuracy of an adapter on real test data in one language
     GET  /api/results      experiment results for one dataset (charts)
     GET  /api/examples     labelled examples from a dataset (data browser)
@@ -26,7 +27,7 @@ from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -35,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
-from lrlc.geography import FAMILIES, country_languages, family_of, language_geo  # noqa: E402
+from lrlc.geography import FAMILIES, TO3, country_languages, family_of, language_geo  # noqa: E402
 from lrlc.catalog import (  # noqa: E402
     ISLAND_COUNTRIES, DATASET_INFO, SHORT_NAMES, base_code, coverage, dataset_langs, dataset_splits, label_info, lang_name,
     model_name,
@@ -57,6 +58,7 @@ async def lifespan(_: FastAPI):
             get_detector()
             get_translator()
             get_open_labels()
+            get_transcriber()   # speech last: typed text is ready first
         except Exception as e:  # noqa: BLE001 - the app still classifies without them
             print(f"warm-up skipped: {e}", flush=True)
     if os.environ.get("WARM_UP", "1") == "1":
@@ -87,7 +89,7 @@ def get_classifier(adapter: str) -> Classifier:
 
 
 _shared: dict = {}
-_locks = {"detector": threading.Lock(), "translator": threading.Lock(), "open_labels": threading.Lock()}
+_locks = {name: threading.Lock() for name in ("detector", "translator", "open_labels", "transcriber")}
 
 
 def _load_once(name: str, factory):
@@ -111,6 +113,11 @@ def get_translator():
 def get_open_labels():
     from lrlc.open_labels import OpenLabelClassifier
     return _load_once("open_labels", OpenLabelClassifier)
+
+
+def get_transcriber():
+    from lrlc.speech import Transcriber
+    return _load_once("transcriber", Transcriber)
 
 
 def english_or_none(text: str, lang: str) -> dict | None:
@@ -280,6 +287,38 @@ def translate(req: TranslateRequest) -> dict:
 
 
 # --------------------------------------------------------------------------- open labels (any label, zero-shot)
+# Speech: the browser records (or decodes an uploaded file) and sends 16 kHz 16-bit WAV as the request body.
+# The text that comes back goes into the same text box, so it is classified exactly like typed text.
+TO2 = {three: two for two, three in TO3.items()} | {"swa": "sw", "hau": "ha", "yor": "yo", "som": "so", "amh": "am",
+                                                   "lin": "ln", "sna": "sn", "afr": "af", "mlg": "mg", "arb": "ar"}
+MAX_AUDIO_BYTES = 4_000_000   # about 2 minutes of 16 kHz 16-bit mono
+
+
+@app.post("/api/transcribe")
+async def transcribe(request: Request, language: str = "auto") -> dict:
+    from lrlc.speech import AudioError, read_wav
+
+    data = await request.body()
+    if not data:
+        raise HTTPException(400, "No audio received.")
+    if len(data) > MAX_AUDIO_BYTES:
+        raise HTTPException(413, "The recording is too long.")
+    try:
+        samples = read_wav(data)
+    except AudioError as e:
+        raise HTTPException(400, str(e)) from e
+    hint = None if language == "auto" else TO2.get(base_code(language))
+    try:
+        transcriber = get_transcriber()
+    except Exception as e:  # noqa: BLE001 - e.g. the speech model can't be downloaded
+        raise HTTPException(503, f"Speech recognition is not available: {e}") from e
+    import anyio
+    result = await anyio.to_thread.run_sync(transcriber.transcribe, samples, hint)  # keeps the server responsive
+    if not result["text"]:
+        raise HTTPException(422, "No speech was recognised. Speak closer to the microphone and try again.")
+    return result
+
+
 @app.get("/api/open-labels")
 def open_label_defaults() -> dict:
     from lrlc.open_labels import DEFAULT_LABELS

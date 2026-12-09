@@ -26,6 +26,10 @@ RUN python -c "from transformers import AutoModelForSequenceClassification as M,
 [ (T.from_pretrained(p), M.from_pretrained(p)) for p in ('castorini/afriberta_base', 'FacebookAI/xlm-roberta-base', 'MoritzLaurer/deberta-v3-base-zeroshot-v2.0') ]; \
 T.from_pretrained('facebook/nllb-200-distilled-600M'); S.from_pretrained('facebook/nllb-200-distilled-600M')"
 
+# Whisper (small) turns speech into text for the voice input (src/lrlc/speech.py).
+RUN python -c "from transformers import WhisperForConditionalGeneration as W, WhisperProcessor as P; \
+P.from_pretrained('openai/whisper-small'); W.from_pretrained('openai/whisper-small')"
+
 # The language detector (models/langid.joblib) is not in git: when the image is built from a fresh clone
 # (scripts/deploy_aws.ps1 does that), train it here from SIB-200, then drop the downloaded datasets.
 RUN PYTHONPATH=src python -c "from lrlc.translate import LANGID_PATH as p, build_language_detector as b; p.exists() or b()" \
