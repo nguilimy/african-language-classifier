@@ -305,6 +305,21 @@ def translate(req: TranslateRequest) -> dict:
     return {"language": lang, "name": lang_name(lang), **english}
 
 
+@app.post("/api/extract-text")
+async def extract_text(request: Request, filename: str) -> dict:
+    """A PDF or Word document (the file itself as the request body) → its text, cut into parts to classify."""
+    from lrlc.documents import MAX_BYTES, DocumentError, extract
+
+    data = await request.body()
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, f"The file is too large (the limit is {MAX_BYTES // 1_000_000} MB).")
+    import anyio
+    try:
+        return await anyio.to_thread.run_sync(extract, data, filename)
+    except DocumentError as e:
+        raise HTTPException(400, str(e)) from e
+
+
 # --------------------------------------------------------------------------- open labels (any label, zero-shot)
 # Speech: the browser records (or decodes an uploaded file) and sends 16 kHz 16-bit WAV as the request body.
 # The text that comes back goes into the same text box, so it is classified exactly like typed text.

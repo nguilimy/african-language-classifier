@@ -308,8 +308,9 @@ async function openMode(body) {
         </div>
         <button class="btn wide" style="margin-top:16px" id="go">${icon("sparkles")} Check the labels</button>
         <div class="row" style="margin-top:12px;justify-content:space-between">
-          <span class="muted" style="font-size:.85rem">Or a CSV file (a <code>text</code> column; a <code>label</code> column becomes the labels and gives an accuracy)</span>
-          <input type="file" id="file" accept=".csv,.txt" style="max-width:230px">
+          <span class="muted" style="font-size:.85rem">Or a file: a <b>PDF or Word</b> document (each paragraph is checked, then the whole document),
+            or a CSV (a <code>text</code> column; a <code>label</code> column becomes the labels and gives an accuracy)</span>
+          <input type="file" id="file" accept="${FILE_TYPES}" style="max-width:230px">
         </div>
       </form>
       <div id="out">
@@ -406,30 +407,36 @@ function openCard(r) {
 }
 
 async function openCsv(body, file) {
-  const rows = parseCsvRows(await file.text());
-  if (!rows.length) return toast("No text found in that file.", "error");
+  const out = body.querySelector("#out");
+  out.innerHTML = loading(`Reading ${file.name}…`);
+  const read = await readRows(file);
+  if (!read) { out.innerHTML = ""; return; }
+  const { rows, doc } = read;
+  if (!rows.length) { out.innerHTML = ""; return toast("No text found in that file.", "error"); }
   const hasGold = rows.some((r) => r.label);
   const labels = hasGold ? [...new Set(rows.map((r) => r.label).filter(Boolean))] : openLabels.filter((l) => l.on).map((l) => l.name);
-  const out = body.querySelector("#out");
+  if (!labels.length) { out.innerHTML = ""; return toast("Switch on at least one label."); }
   const done = [];
   for (let i = 0; i < rows.length; i += 5) {   // 5 rows per request: each is translated first
-    out.innerHTML = `<div class="card"><h3>Classifying ${rows.length} rows against ${labels.length} labels…</h3>
+    out.innerHTML = `<div class="card"><h3>Classifying ${rows.length} ${doc ? "parts of the document" : "rows"} against ${labels.length} labels…</h3>
       <div class="progress"><div style="width:${(i / rows.length) * 100}%"></div></div>
       <p class="muted" style="font-size:.85rem">About 2 seconds per row on a CPU (translation + one check per label).</p></div>`;
     const r = await post("/api/open-classify", { texts: rows.slice(i, i + 5).map((x) => x.text), labels });
     r.results.forEach((res, j) => done.push({ ...rows[i + j], pred: res.predictions[0].label, score: res.predictions[0].score,
-      english: res.english?.english || "", flags: res.flags.join("; ") }));
+      english: res.english?.english || "", flags: res.flags.join("; "),
+      scores: res.predictions.map((p) => ({ name: p.label, score: p.score, sensitive: p.sensitive })) }));
   }
   const correct = done.filter((d) => d.label && d.label === d.pred).length;
-  out.innerHTML = `<div class="card">
-    <div class="section-title"><h3>${done.length} rows</h3><button class="btn secondary" id="dl">${icon("download")} Download CSV</button></div>
+  out.innerHTML = (doc ? documentCard(doc, done, done.filter((d) => d.flags).length) : "") + `<div class="card">
+    <div class="section-title"><h3>${done.length} ${doc ? "parts" : "rows"}</h3><button class="btn secondary" id="dl">${icon("download")} Download CSV</button></div>
     ${hasGold ? `<p><span class="chip good">${icon("target")} Accuracy ${pct(correct / done.length, 1)}</span> against your <code>label</code> column (${labels.length} labels)</p>` : ""}
-    <div class="table-wrap"><table><thead><tr><th>Text</th><th>English</th>${hasGold ? "<th>Your label</th>" : ""}<th>Predicted</th><th></th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>${doc ? "Part" : "Text"}</th><th>English</th>${hasGold ? "<th>Your label</th>" : ""}<th>Predicted</th><th></th></tr></thead><tbody>
     ${done.map((d) => `<tr><td class="wrap">${esc(d.text.slice(0, 100))}</td><td class="wrap muted">${esc(d.english.slice(0, 100))}</td>
       ${hasGold ? `<td>${esc(d.label)}</td>` : ""}<td><b>${esc(d.pred)}</b> ${pct(d.score)}</td>
       <td>${d.flags ? `<span class="chip bad">${esc(d.flags)}</span>` : ""}</td></tr>`).join("")}
     </tbody></table></div></div>`;
-  out.querySelector("#dl").onclick = () => download("open_label_predictions.csv",
+  growBars(out);
+  out.querySelector("#dl").onclick = () => download(doc ? `${doc.stem}_labels.csv` : "open_label_predictions.csv",
     "text,english,label,predicted,score,sensitive\n" + done.map((d) => [d.text, d.english, d.label || "", d.pred, d.score, d.flags].map(csvCell).join(",")).join("\n"));
 }
 
@@ -525,14 +532,18 @@ function allMode(body, a) {
 function csvMode(body, a) {
   body.innerHTML = `
     <div class="card">
-      <p class="muted" style="margin-top:0">Upload a CSV with a <code>text</code> column (or put the text in the first column). Every row is classified.</p>
-      <input type="file" id="file" accept=".csv,.txt">
+      <p class="muted" style="margin-top:0">Upload a CSV with a <code>text</code> column (or put the text in the first column): every row is classified.
+        Or a <b>PDF or Word (.docx)</b> document: every paragraph is classified, and the whole document gets an overall label.</p>
+      <input type="file" id="file" accept="${FILE_TYPES}">
       <div class="progress" style="margin-top:16px"><div id="bar"></div></div>
     </div>
     <div class="spacer" style="height:16px"></div>
     <div id="out"></div>`;
   body.querySelector("#file").onchange = async (e) => {
-    const texts = parseCsv(await e.target.files[0].text());
+    const read = await readRows(e.target.files[0]);
+    if (!read) return;
+    const { doc } = read;
+    const texts = read.rows.map((r) => r.text);
     if (!texts.length) return toast("No text found in that file.", "error");
     const rows = [];
     for (let i = 0; i < texts.length; i += 50) {  // 50 rows per request
@@ -541,18 +552,76 @@ function csvMode(body, a) {
       body.querySelector("#bar").style.width = `${Math.min(100, ((i + 50) / texts.length) * 100)}%`;
     }
     const table = rows.map((r) => ({ text: r.text, language: r.language.name, label: r.predictions[0].en, confidence: r.predictions[0].score }));
-    body.querySelector("#out").innerHTML = `<div class="card">
-      <div class="section-title"><h3>${rows.length} rows classified</h3><button class="btn secondary" id="dl">${icon("download")} Download CSV</button></div>
-      <div class="table-wrap"><table><thead><tr><th>Text</th><th>Language</th><th>Label</th><th>Confidence</th></tr></thead><tbody>
+    const parts = rows.map((r) => ({ text: r.text, scores: r.predictions.map((p) => ({ name: p.en, score: p.score })) }));
+    body.querySelector("#out").innerHTML = (doc ? documentCard(doc, parts) : "") + `<div class="card">
+      <div class="section-title"><h3>${rows.length} ${doc ? "parts" : "rows"} classified</h3><button class="btn secondary" id="dl">${icon("download")} Download CSV</button></div>
+      <div class="table-wrap"><table><thead><tr><th>${doc ? "Part" : "Text"}</th><th>Language</th><th>Label</th><th>Confidence</th></tr></thead><tbody>
       ${table.map((t) => `<tr><td class="wrap">${esc(t.text.slice(0, 140))}</td><td>${esc(t.language)}</td><td>${esc(t.label)}</td><td class="num">${pct(t.confidence)}</td></tr>`).join("")}
       </tbody></table></div></div>`;
-    body.querySelector("#dl").onclick = () => download("predictions.csv",
+    growBars(body.querySelector("#out"));
+    body.querySelector("#dl").onclick = () => download(doc ? `${doc.stem}_predictions.csv` : "predictions.csv",
       "text,language,label,confidence\n" + table.map((t) => [t.text, t.language, t.label, t.confidence.toFixed(4)].map(csvCell).join(",")).join("\n"));
   };
 }
 
-function parseCsv(content) {
-  return parseCsvRows(content).map((r) => r.text);
+// ---------------------------------------------------------------------------- files: CSV / text, or a PDF / Word document
+const FILE_TYPES = ".csv,.txt,.pdf,.docx";
+
+// {rows: [{text, label}], doc} from an uploaded file, or null (the reason is shown). A PDF or .docx is read by the
+// server and cut into parts (paragraphs); doc then describes it. A CSV or .txt is read here, one row per line.
+async function readRows(file) {
+  if (!file) return null;
+  if (!/\.(pdf|docx)$/i.test(file.name)) return { rows: parseCsvRows(await file.text()), doc: null };
+  let r;
+  try {
+    const res = await fetch(`/api/extract-text?filename=${encodeURIComponent(file.name)}`, {
+      method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file });
+    r = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof r.detail === "string" ? r.detail : "The document could not be read.");
+  } catch (e) {
+    toast(e.message, "error");
+    return null;
+  }
+  if (r.truncated) toast(`A long document: its first ${r.parts.length} parts are classified.`);
+  return { rows: r.parts.map((text) => ({ text, label: "" })),
+    doc: { name: file.name, stem: file.name.replace(/\.[^.]+$/, ""), kind: r.kind, pages: r.pages, truncated: r.truncated } };
+}
+
+// The whole document's labels: each label's score averaged over the parts, longer parts counting more.
+function documentScores(parts) {
+  const total = {}, info = {};
+  let weight = 0;
+  for (const p of parts) {
+    const w = p.text.length;
+    weight += w;
+    for (const s of p.scores) { total[s.name] = (total[s.name] || 0) + s.score * w; info[s.name] = s; }
+  }
+  return Object.entries(total).map(([name, t]) => ({ ...info[name], name, score: t / weight })).sort((a, b) => b.score - a.score);
+}
+
+function documentCard(doc, parts, flagged = 0) {
+  const scores = documentScores(parts);
+  const best = scores[0];
+  const counts = {};
+  parts.forEach((p) => { const top = p.scores.reduce((a, b) => (b.score > a.score ? b : a)); counts[top.name] = (counts[top.name] || 0) + 1; });
+  const main = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([name, n]) => `${esc(name)} (${n} part${n > 1 ? "s" : ""})`).join(" · ");
+  return `<div class="card" style="margin-bottom:12px">
+    ${flagged ? `<div class="meaning-box" style="margin:0 0 16px;border-left-color:var(--bad);background:var(--bad-soft)">
+      <div class="tag" style="color:var(--bad)">${icon("shield")} Sensitive content detected</div>
+      <p><b>${flagged} of ${parts.length} parts</b> are flagged: see the table below.</p></div>` : ""}
+    <div class="result-head"><div>
+      <div class="muted" style="font-weight:600;font-size:.85rem">WHOLE DOCUMENT · ${esc(doc.name)}</div>
+      <div class="result-label">${esc(best.name)}</div>
+      <div class="result-meaning">${doc.kind.toUpperCase()}${doc.pages ? ` · ${doc.pages} page${doc.pages > 1 ? "s" : ""}` : ""} ·
+        ${parts.length} parts${doc.truncated ? " (the first ones)" : ""} · most parts: ${main}</div>
+    </div>
+    <div class="confidence-ring" style="--p:${(best.score * 100).toFixed(0)};--ring:var(${best.sensitive ? "--bad" : best.score >= LOW_CONFIDENCE ? "--good" : "--warn"})">
+      <span>${pct(best.score)}</span></div></div>
+    <h3 style="margin:20px 0 4px">Labels of the whole document</h3>
+    <p class="muted" style="margin:0 0 10px;font-size:.85rem">Each label's score averaged over the parts (longer parts count more).</p>
+    ${barList(scores.slice(0, 6).map((s) => ({ name: s.name, value: s.score, text: pct(s.score, 1), color: s.sensitive ? "var(--bad)" : "" })))}
+  </div>`;
 }
 
 // Rows of a CSV as {text, label}: the "text" column (or the first one) and the "label" column if there is one.
