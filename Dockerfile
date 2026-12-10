@@ -11,7 +11,9 @@ WORKDIR /home/user/app
 
 COPY --chown=user requirements.txt .
 RUN pip install --index-url https://download.pytorch.org/whl/cpu torch \
- && pip install -r requirements.txt
+ && pip install -r requirements.txt \
+ && chown user /home/user/app
+# (WORKDIR makes the folder as root: the app must own it to keep its translation cache in cache/.)
 
 USER user
 COPY --chown=user src/ src/

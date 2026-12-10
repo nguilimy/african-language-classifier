@@ -146,6 +146,11 @@ def _load_cache() -> dict:
 
 
 def _save_to_cache(key: str, value: dict) -> None:
-    CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with CACHE_PATH.open("a", encoding="utf-8") as f:
-        f.write(json.dumps({"key": key, "value": value}, ensure_ascii=False) + "\n")
+    """Keep a translation on disk for the next start. Best effort: a folder that cannot be written (e.g. a read-only
+    container) must never cost the user the translation itself, which is already in memory."""
+    try:
+        CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with CACHE_PATH.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"key": key, "value": value}, ensure_ascii=False) + "\n")
+    except OSError as e:
+        print(f"translation cache not saved: {e}", flush=True)
