@@ -11,6 +11,10 @@
 #   .\scripts\deploy_aws.ps1 -Start    # resume it (the site answers again after about 2 minutes)
 #   .\scripts\deploy_aws.ps1 -Delete   # remove everything this script created (stops all charges)
 #
+# HTTPS certificates are kept on a small separate disk (1 GB, about $0.08 a month) that moves from the old server to
+# the new one at every -Update. Without it each new server asked Let's Encrypt for a new certificate, and Let's Encrypt
+# gives only 5 per name per week: after a few deploys in a row the site was left without HTTPS.
+#
 # How it works: the server (Amazon Linux 2023) installs Docker, clones this project from GitHub and builds the
 # Dockerfile itself (the models are downloaded into the image there), so nothing large is uploaded from this PC and
 # Docker is not needed here. Push your changes to GitHub before deploying. Training is switched off (ALLOW_TRAINING=0).
@@ -84,9 +88,11 @@ if ($Delete) {
         Invoke-Aws ec2 wait instance-terminated --instance-ids $instance | Out-Null
     }
     if ($eip) { Invoke-Aws ec2 release-address --allocation-id $eip | Out-Null }
+    $certVol = "$(Invoke-Aws ec2 describe-volumes --filters $filter "Name=tag:Role,Values=certs" --query 'Volumes[0].VolumeId')".Trim()
+    if ($certVol -and $certVol -ne "None") { Invoke-Aws ec2 delete-volume --volume-id $certVol | Out-Null }
     $sg = "$(Invoke-Aws ec2 describe-security-groups --filters $filter --query 'SecurityGroups[0].GroupId')".Trim()
     if ($sg -and $sg -ne "None") { Invoke-Aws ec2 delete-security-group --group-id $sg | Out-Null }
-    Write-Host "Removed the server, its address and its firewall rule." -ForegroundColor Green
+    Write-Host "Removed the server, its address, its certificate disk and its firewall rule." -ForegroundColor Green
     exit
 }
 if ($instance -and -not $Update) {
@@ -109,14 +115,51 @@ if ($Domain) {   # HTTPS as well; an "already exists" answer is fine
     $ErrorActionPreference = "Stop"
 }
 
+# The certificate disk (only with a domain): found by its tags, or made in the zone of the current server.
+$certVol = ""; $zone = ""
+if ($Domain) {
+    try {
+        $found = "$(Invoke-Aws ec2 describe-volumes --filters $filter "Name=tag:Role,Values=certs" --query 'Volumes[0].[VolumeId,AvailabilityZone]')".Trim()
+        if ($found -and $found -ne "None") {
+            $certVol, $zone = $found -split "\s+"
+        } else {
+            if ($instance) { $zone = "$(Invoke-Aws ec2 describe-instances --instance-ids $instance --query 'Reservations[0].Instances[0].Placement.AvailabilityZone')".Trim() }
+            else {
+                $zone = "$(Invoke-Aws ec2 describe-instance-type-offerings --location-type availability-zone `
+                    --filters "Name=instance-type,Values=$InstanceType" --query 'InstanceTypeOfferings[0].Location')".Trim()
+            }
+            $certVol = "$(Invoke-Aws ec2 create-volume --availability-zone $zone --size 1 --volume-type gp3 `
+                --tag-specifications "ResourceType=volume,Tags=[{Key=Name,Value=$Name-certs},{Key=App,Value=$Name},{Key=Role,Value=certs}]" `
+                --query VolumeId)".Trim()
+            Invoke-Aws ec2 wait volume-available --volume-ids $certVol | Out-Null
+            Write-Host "   made the certificate disk $certVol ($zone)"
+        }
+    } catch {
+        Write-Warning "No certificate disk (the new server will ask for a new certificate): $_"
+        $certVol = ""; $zone = ""
+    }
+}
+
 Write-Host "== 2/4 Server: $InstanceType with Amazon Linux 2023" -ForegroundColor Cyan
 $ami = "$(Invoke-Aws ssm get-parameters --names /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query 'Parameters[0].Value')".Trim()
 if ($Domain) {
     # Caddy answers on ports 80/443 for the name, gets a free Let's Encrypt certificate and forwards to the app.
+    # Its data (the certificate) goes on the certificate disk, attached by this script once the old server is gone.
+    $disk = if ($certVol) { "/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_$($certVol -replace '-', '')" } else { "" }
     $runLines = @"
 docker network create web
 docker run -d --name lrl --restart always --network web -e ALLOW_TRAINING=0 lrl-classifier
-docker run -d --name caddy --restart always --network web -p 80:80 -p 443:443 -v caddy_data:/data caddy:2 caddy reverse-proxy --from $Domain --to lrl:7860
+CADDY_DATA=caddy_data
+DISK="$disk"
+if [ -n "`$DISK" ]; then
+  for i in `$(seq 1 90); do [ -e "`$DISK" ] && break; sleep 10; done
+  # (inside "if", a failure doesn't stop this script: Caddy then keeps its data on the server itself)
+  if [ -e "`$DISK" ] && { blkid "`$DISK" || mkfs.ext4 -q "`$DISK"; } && mkdir -p /srv/caddy && mount "`$DISK" /srv/caddy; then
+    echo "`$DISK /srv/caddy ext4 defaults,nofail 0 2" >> /etc/fstab
+    CADDY_DATA=/srv/caddy
+  fi
+fi
+docker run -d --name caddy --restart always --network web -p 80:80 -p 443:443 -v `$CADDY_DATA:/data caddy:2 caddy reverse-proxy --from $Domain --to lrl:7860
 "@
 } else {
     $runLines = "docker run -d --name lrl --restart always -p 80:7860 -e ALLOW_TRAINING=0 lrl-classifier"
@@ -141,9 +184,10 @@ $udFile = Join-Path $tmp "user-data.sh"; $bdFile = Join-Path $tmp "disk.json"
 [IO.File]::WriteAllText($bdFile, '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":40,"VolumeType":"gp3","DeleteOnTermination":true}}]',
     (New-Object Text.UTF8Encoding $false))
 $domainTag = if ($Domain) { ",{Key=Domain,Value=$Domain}" } else { "" }
+$placement = if ($zone) { @("--placement", "AvailabilityZone=$zone") } else { @() }
 $old = $instance
 $instance = "$(Invoke-Aws ec2 run-instances --image-id $ami --instance-type $InstanceType --security-group-ids $sg `
-    --user-data "file://$udFile" --block-device-mappings "file://$bdFile" --metadata-options HttpTokens=required `
+    --user-data "file://$udFile" --block-device-mappings "file://$bdFile" --metadata-options HttpTokens=required @placement `
     --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$Name},{Key=App,Value=$Name}$domainTag]" `
     --query 'Instances[0].InstanceId')".Trim()
 Write-Host "   server $instance starting..."
@@ -158,6 +202,19 @@ Invoke-Aws ec2 associate-address --allocation-id $eip --instance-id $instance --
 if ($old) {
     Write-Host "   removing the previous server $old"
     Invoke-Aws ec2 terminate-instances --instance-ids $old | Out-Null
+}
+if ($certVol) {   # move the certificate disk to the new server (it comes free when the old one is gone)
+    try {
+        $state = "$(Invoke-Aws ec2 describe-volumes --volume-ids $certVol --query 'Volumes[0].State')".Trim()
+        if ($state -ne "available") {
+            if ($old) { Invoke-Aws ec2 wait instance-terminated --instance-ids $old | Out-Null }
+            Invoke-Aws ec2 wait volume-available --volume-ids $certVol | Out-Null
+        }
+        Invoke-Aws ec2 attach-volume --volume-id $certVol --instance-id $instance --device /dev/sdf | Out-Null
+        Write-Host "   certificate disk $certVol attached"
+    } catch {
+        Write-Warning "The certificate disk could not be attached (the new server will ask for a new certificate): $_"
+    }
 }
 $url = Show-Link
 Write-Host ""
