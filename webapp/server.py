@@ -13,6 +13,13 @@ The browser loads static/index.html once. After that every screen asks these JSO
     GET  /api/examples     labelled examples from a dataset (data browser)
     GET  /api/train        status of the current training run;  POST starts one, POST /api/train/stop stops it
     GET  /api/health       liveness probe (used by the AWS deploy script)
+
+Voice translator (its own models and endpoints; classification does not depend on them):
+
+    GET  /api/voice/languages   what speech recognition, translation and speech output can do for each language
+    POST /api/voice/recognize   speech (16 kHz WAV body) -> spoken language (MMS-LID) + transcript in its own script
+    POST /api/voice/translate   text from any project language to any other (NLLB-200)
+    POST /api/voice/speak       text -> spoken WAV (MMS-TTS); 404 when no voice exists, so the browser can try its own
 """
 from __future__ import annotations
 
@@ -59,6 +66,7 @@ async def lifespan(_: FastAPI):
             get_translator()
             get_open_labels()
             get_transcriber()   # speech last: typed text is ready first
+            get_recognizer()    # voice translator (MMS); its voices load on first use
         except Exception as e:  # noqa: BLE001 - the app still classifies without them
             print(f"warm-up skipped: {e}", flush=True)
     if os.environ.get("WARM_UP", "1") == "1":
@@ -89,7 +97,8 @@ def get_classifier(adapter: str) -> Classifier:
 
 
 _shared: dict = {}
-_locks = {name: threading.Lock() for name in ("detector", "translator", "open_labels", "transcriber")}
+_locks = {name: threading.Lock() for name in ("detector", "translator", "open_labels", "transcriber",
+                                              "recognizer", "speaker")}
 
 
 def _load_once(name: str, factory):
@@ -118,6 +127,16 @@ def get_open_labels():
 def get_transcriber():
     from lrlc.speech import Transcriber
     return _load_once("transcriber", Transcriber)
+
+
+def get_recognizer():
+    from lrlc.asr import Recognizer
+    return _load_once("recognizer", Recognizer)
+
+
+def get_speaker():
+    from lrlc.tts import Speaker
+    return _load_once("speaker", Speaker)
 
 
 def english_or_none(text: str, lang: str) -> dict | None:
@@ -317,6 +336,143 @@ async def transcribe(request: Request, language: str = "auto") -> dict:
     if not result["text"]:
         raise HTTPException(422, "No speech was recognised. Speak closer to the microphone and try again.")
     return result
+
+
+
+# =========================================================================== voice translator
+# Separate pipeline: speech -> language + transcript (MMS) -> translation (NLLB-200) -> speech (MMS-TTS).
+# It reads the classification models' language detector and translator but never changes them.
+class VoiceTranslateRequest(BaseModel):
+    text: str = Field(..., max_length=5000)
+    source: str = "auto"
+    target: str = "eng"
+
+
+class SpeakRequest(BaseModel):
+    text: str = Field(..., max_length=2000)
+    language: str
+
+
+def _audio(data: bytes):
+    from lrlc.speech import AudioError, read_wav
+    if not data:
+        raise HTTPException(400, "No audio received.")
+    if len(data) > MAX_AUDIO_BYTES:
+        raise HTTPException(413, "The recording is too long (2 minutes at most).")
+    try:
+        return read_wav(data)
+    except AudioError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+def _project_language(code: str) -> str:
+    from lrlc.voice_langs import table
+    b = base_code(code)
+    if b not in {r["code"] for r in table()}:
+        raise HTTPException(400, f"{code} is not one of the project's languages.")
+    return b
+
+
+@app.get("/api/voice/languages")
+def voice_languages() -> dict:
+    from lrlc.asr import UNCERTAIN
+    from lrlc.voice_langs import table
+    return {"languages": table(), "uncertain_below": UNCERTAIN}
+
+
+@app.post("/api/voice/recognize")
+async def voice_recognize(request: Request, language: str = "auto") -> dict:
+    """Which language is spoken (unless given) and what was said, written in that language's own script."""
+    import anyio
+    from lrlc.asr import UNCERTAIN
+    from lrlc.voice_langs import capabilities, mms
+
+    samples = _audio(await request.body())
+    started = time.perf_counter()
+    try:
+        recognizer = await anyio.to_thread.run_sync(get_recognizer)
+    except Exception as e:  # noqa: BLE001 - e.g. the models can't be downloaded
+        raise HTTPException(503, f"Speech recognition is not available: {e}") from e
+
+    detected, uncertain = [], False
+    if language == "auto":
+        detected = await anyio.to_thread.run_sync(recognizer.detect, samples)
+        for d in detected:
+            d["name"] = lang_name(d["code"])
+        code = detected[0]["code"]
+        uncertain = detected[0]["score"] < UNCERTAIN
+    else:
+        code = _project_language(language)
+
+    cap = capabilities(code)
+    if cap["asr"] == "mms":
+        text = await anyio.to_thread.run_sync(recognizer.transcribe, samples, mms(code))
+        engine = "MMS-1b-all"
+    elif cap["asr"] == "whisper":
+        result = await anyio.to_thread.run_sync(get_transcriber().transcribe, samples, cap["whisper"])
+        text, engine = result["text"], "Whisper-small"
+    else:
+        raise HTTPException(422, f"There is no speech recognition model for {lang_name(code)} yet. "
+                                 "Type or paste the text instead; it can still be translated.")
+
+    # MMS has one model for every Arabic variety: the text detector picks the dialect from the words.
+    if text and mms(code) == "ara" and language == "auto":
+        best = get_detector().detect(text)[0]["code"]
+        if mms(best) == "ara":
+            code = best
+    if not text:
+        raise HTTPException(422, "No speech was recognised. Speak closer to the microphone and try again.")
+    return {"language": code, "name": lang_name(code), "text": text, "engine": engine, "detected": detected,
+            "uncertain": uncertain, "seconds": round(len(samples) / 16_000, 1),
+            "time": round(time.perf_counter() - started, 2)}
+
+
+@app.post("/api/voice/translate")
+def voice_translate(req: VoiceTranslateRequest) -> dict:
+    from lrlc.voice_langs import capabilities
+
+    text = req.text.strip()
+    if not text:
+        raise HTTPException(400, "There is no text to translate.")
+    detected = None
+    if req.source == "auto":
+        detected = get_detector().detect(text)
+        source = detected[0]["code"]
+    else:
+        source = _project_language(req.source)
+    target = _project_language(req.target)
+    if capabilities(target)["nllb"] is None:
+        raise HTTPException(422, f"The translation model cannot write {lang_name(target)}. Choose another language.")
+    started = time.perf_counter()
+    try:
+        result = get_translator().translate(text, source, target)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    except Exception as e:  # noqa: BLE001 - e.g. the model can't be downloaded
+        raise HTTPException(503, f"The translation model is not available: {e}") from e
+    return {"source": source, "source_name": lang_name(source), "target": target, "target_name": lang_name(target),
+            "text": text, "translation": result["text"], "partial": result["partial"],
+            "detected": [{**d, "name": lang_name(d["code"])} for d in detected] if detected else None,
+            "time": round(time.perf_counter() - started, 2)}
+
+
+@app.post("/api/voice/speak")
+def voice_speak(req: SpeakRequest):
+    from fastapi.responses import Response
+
+    from lrlc.tts import Speaker
+    code = _project_language(req.language)
+    if not Speaker.supports(code):
+        raise HTTPException(404, f"There is no speech voice for {lang_name(code)}.")
+    if not req.text.strip():
+        raise HTTPException(400, "There is no text to read.")
+    try:
+        audio = get_speaker().speak(req.text, code)
+    except ValueError as e:
+        raise HTTPException(422, f"The {lang_name(code)} voice cannot read this text ({e}).") from e
+    except Exception as e:  # noqa: BLE001 - e.g. the voice can't be downloaded
+        raise HTTPException(503, f"The voice for {lang_name(code)} is not available: {e}") from e
+    return Response(audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/open-labels")

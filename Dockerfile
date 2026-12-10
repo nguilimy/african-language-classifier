@@ -30,6 +30,15 @@ T.from_pretrained('facebook/nllb-200-distilled-600M'); S.from_pretrained('facebo
 RUN python -c "from transformers import WhisperForConditionalGeneration as W, WhisperProcessor as P; \
 P.from_pretrained('openai/whisper-small'); W.from_pretrained('openai/whisper-small')"
 
+# Voice translator (src/lrlc/asr.py, tts.py): Meta MMS spoken-language ID + speech recognition, stored with 8-bit
+# weights in models/voice/ (about 2.4 GB with the 44 language adapters). The 8 GB of full-precision downloads are
+# deleted in the same step so they never reach the image. A few common MMS-TTS voices are baked in too; the other
+# voices download on first use.
+RUN PYTHONPATH=src python -c "from lrlc.asr import prepare; prepare()" \
+ && rm -rf "$HF_HOME/hub/models--facebook--mms-1b-all" "$HF_HOME/hub/models--facebook--mms-lid-1024" \
+ && python -c "from transformers import AutoTokenizer as T, VitsModel as V; \
+[ (T.from_pretrained(f'facebook/mms-tts-{c}'), V.from_pretrained(f'facebook/mms-tts-{c}')) for c in ('swh', 'hau', 'yor', 'amh', 'eng', 'fra') ]"
+
 # The language detector (models/langid.joblib) is not in git: when the image is built from a fresh clone
 # (scripts/deploy_aws.ps1 does that), train it here from SIB-200, then drop the downloaded datasets.
 RUN PYTHONPATH=src python -c "from lrlc.translate import LANGID_PATH as p, build_language_detector as b; p.exists() or b()" \

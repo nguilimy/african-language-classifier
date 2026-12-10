@@ -3,12 +3,13 @@ import { icon } from "./ui.js";
 import { moveInk, watch } from "./fx.js";
 import * as home from "./pages/home.js";
 import * as classify from "./pages/classify.js";
+import * as voice from "./pages/voice.js";
 import * as languages from "./pages/languages.js";
 import * as results from "./pages/results.js";
 import * as data from "./pages/data.js";
 import * as train from "./pages/train.js";
 
-const PAGES = { "": home, classify, languages, results, data, train };
+const PAGES = { "": home, classify, voice, languages, results, data, train };
 
 let routeId = 0;
 async function route() {

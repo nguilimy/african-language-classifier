@@ -12,3 +12,4 @@ docs/
 scripts/
 colab_run.ipynb
 *.log
+data/

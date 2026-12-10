@@ -1,0 +1,79 @@
+{
+ "amh": {
+  "language": "amh",
+  "fleurs": "am_et",
+  "clips": 5,
+  "audio_seconds": 58.8,
+  "lid_top1": 1.0,
+  "lid_top3": 1.0,
+  "mms_wer": 0.2824,
+  "mms_cer": 0.0653,
+  "seconds_per_clip": 14.83,
+  "real_time_factor": 1.261,
+  "example": {
+   "reference": "በሴቶች ቡድን ውስጥ አራት የበረዶ ተንሸራታቾች ሩጫቸውን መጨረስ አልቻሉም በግዙፉ ስላሎም ካሉት ከ117ቱ የበረዶ ተንሸራታቾች 45ቱ በውድድሩ ደረጃ ማግኘት አልቻሉም",
+   "mms": "በሴቶች ቡድን ውስጥ አት የበረዶ ተንሸራታቾች ሩጫቸውን መጨረስ አልቻሉም በግዙፉ ስላሎም ካሉት ከ 117ቱ የበረዶ ተንሸራታቾች 45ቱ በውድድሩ ደረጃ ማግኘት አልቻሉም",
+   "whisper": "בשיטoچ בודינוסט ערט יברדו תנשרתה חו׳, רוצ' עצ'ان מגרס ארצ'לום, בגוזופו סלעלום קלוט, קמתו עשרה סבטו יברדו תנשרתה חו׳, ארבע מיסטו בודיד דרו דרג'ה מגנית ארצ'לום."
+  },
+  "note": "",
+  "whisper_wer": 3.6118,
+  "whisper_cer": 1.8071
+ },
+ "arb": {
+  "language": "arb",
+  "fleurs": "ar_eg",
+  "clips": 5,
+  "audio_seconds": 57.4,
+  "lid_top1": 1.0,
+  "lid_top3": 1.0,
+  "mms_wer": 0.2424,
+  "mms_cer": 0.0645,
+  "seconds_per_clip": 13.36,
+  "real_time_factor": 1.164,
+  "example": {
+   "reference": "تشكلت في المحيط الأطلسي اليوم عاشر عاصفة مُسماة لموسم الأعاصير الأطلسية العاصفة شبه الاستوائية جيري",
+   "mms": "تشكلت في المحيط الأطلاس اليوم عيش العاصفة مسمال لموسم الأعاثير الأطلاسية العاصفة شبه لاستوائية جيري",
+   "whisper": "تشكلت في المحيط الأطلسي اليوم عايش رعاصفة مسمى لموسى من الأعاصير الأطلسية العاصفة شبه الاستوائية جري"
+  },
+  "note": "Modern Standard Arabic read by Egyptian speakers",
+  "whisper_wer": 0.2424,
+  "whisper_cer": 0.0645
+ },
+ "fuv": {
+  "language": "fuv",
+  "fleurs": "ff_sn",
+  "clips": 5,
+  "audio_seconds": 89.5,
+  "lid_top1": 0.4,
+  "lid_top3": 0.4,
+  "mms_wer": 0.6761,
+  "mms_cer": 0.1885,
+  "seconds_per_clip": 21.96,
+  "real_time_factor": 1.227,
+  "example": {
+   "reference": "amma a’andi watugo ma ha dau tropics degrees sedda daga wayla equator a maran haaje a naftira be guldum kondei bo je maari sembe ha nange ngam tou dau mai warti labdum awawan laruki boddum",
+   "mms": "ama aandi watugo hama dew tropics de greec seda daga awila iqeta amaran haje anaftira bigoldun ko ndei boje maari sembe hanange gam taudai mai wati ladun awawan laruki bandun"
+  },
+  "note": "Pulaar (Senegal), a different Fula variety"
+ },
+ "hau": {
+  "language": "hau",
+  "fleurs": "ha_ng",
+  "clips": 5,
+  "audio_seconds": 77.7,
+  "lid_top1": 1.0,
+  "lid_top3": 1.0,
+  "mms_wer": 0.3333,
+  "mms_cer": 0.0902,
+  "seconds_per_clip": 19.16,
+  "real_time_factor": 1.233,
+  "example": {
+   "reference": "an kwatanta faretin gine-ginen da ke yin sararin samaniyar hong kong da ginshiƙi mai walƙiya wanda aka bayyana ta gaban ruwan victoria harbor",
+   "mms": "an kwatanta feretin gina-ginan da ke yin sararin samania hong kong da gimfiƙi mai walƙiya wanda aka bayyana ta gaban ruwan victoria harbour",
+   "whisper": "Aung kwa tanta ferietun ginaginang deke yung sarulin samania Hong Kong dekin shiki mei wal kiya wan da akabayenata gabung ruwan Victoria Habo."
+  },
+  "note": "",
+  "whisper_wer": 0.8649,
+  "whisper_cer": 0.3094
+ }
+}

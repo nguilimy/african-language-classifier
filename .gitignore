@@ -9,3 +9,7 @@ results/*.err
 models/
 cache/
 lrlc_outputs.zip
+
+# ManyThings/Tatoeba pairs: rebuilt by scripts/prepare_manythings.py (only stats.json is kept)
+data/manythings/raw/
+data/manythings/*.tsv

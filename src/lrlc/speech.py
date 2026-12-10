@@ -28,17 +28,37 @@ class AudioError(ValueError):
     """The upload is not audio we can read; the message is shown to the user."""
 
 
+def _float_wav(data: bytes):
+    """32-bit float WAV (format 3), which Python's wave module refuses: (channels, rate, samples) or None."""
+    import struct
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        return None
+    at, fmt = 12, None
+    while at + 8 <= len(data):
+        kind, size = data[at:at + 4], struct.unpack("<I", data[at + 4:at + 8])[0]
+        body = data[at + 8:at + 8 + size]
+        if kind == b"fmt ":
+            fmt = struct.unpack("<HHIIHH", body[:16])
+        elif kind == b"data" and fmt and fmt[0] == 3 and fmt[5] == 32:
+            return fmt[1], fmt[2], np.frombuffer(body[: len(body) // 4 * 4], dtype="<f4").astype(np.float32)
+        at += 8 + size + (size & 1)
+    return None
+
+
 def read_wav(data: bytes) -> np.ndarray:
-    """16-bit PCM WAV bytes -> mono float32 samples at 16 kHz."""
+    """16-bit PCM (or 32-bit float) WAV bytes -> mono float32 samples at 16 kHz."""
     try:
         with wave.open(io.BytesIO(data)) as w:
             channels, width, rate, frames = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()
             raw = w.readframes(frames)
+        if width != 2:
+            raise AudioError("Only 16-bit WAV audio is supported.")
+        samples = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
     except (wave.Error, EOFError) as e:
-        raise AudioError("The recording could not be read (expected a WAV file).") from e
-    if width != 2:
-        raise AudioError("Only 16-bit WAV audio is supported.")
-    samples = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
+        parsed = _float_wav(data)
+        if parsed is None:
+            raise AudioError("The recording could not be read (expected a WAV file).") from e
+        channels, rate, samples = parsed
     if channels > 1:
         samples = samples.reshape(-1, channels).mean(axis=1)
     if rate != RATE:   # the browser already sends 16 kHz; this is for WAV files from elsewhere

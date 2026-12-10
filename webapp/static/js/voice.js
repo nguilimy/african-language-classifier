@@ -126,7 +126,7 @@ export function voiceInput(textarea, { language = () => "auto" } = {}) {
 }
 
 // Resample to 16 kHz with the browser's own (good quality) resampler.
-async function to16k(samples, rate) {
+export async function to16k(samples, rate) {
   if (rate === RATE) return samples;
   const ctx = new OfflineAudioContext(1, Math.ceil(samples.length * RATE / rate), RATE);
   const buffer = ctx.createBuffer(1, samples.length, rate);
@@ -139,7 +139,7 @@ async function to16k(samples, rate) {
 }
 
 // 16-bit PCM WAV.
-function wav(samples) {
+export function wav(samples) {
   const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
   const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
   text(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true); text(8, "WAVE");

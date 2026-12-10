@@ -16,6 +16,9 @@ scikit-learn>=1.3      # TF-IDF baseline, language detector, metrics
 joblib
 babel>=2.14            # Unicode CLDR data: which languages are spoken in which country (geography.py)
 matplotlib>=3.8        # report plots
+# voice translator
+uroman>=1.3            # romanises Amharic/Tigrinya text for their MMS-TTS voices
+sacrebleu>=2.4         # BLEU / chrF in scripts/eval_voice.py
 # web app (webapp/)
 fastapi>=0.110
 uvicorn[standard]>=0.29

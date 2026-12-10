@@ -16,6 +16,10 @@ on:
       - "colab_run.ipynb"
       - "scripts/make_*.py"
       - "scripts/deploy_*"
+      - "scripts/eval_*.py"
+      - "scripts/prepare_manythings.py"
+      - "data/**"
+      - "results/voice/**"
       - ".github/**"
   workflow_dispatch:
 

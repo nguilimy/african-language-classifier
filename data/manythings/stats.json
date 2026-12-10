@@ -1,0 +1,82 @@
+{
+ "source": "https://www.manythings.org/anki/ (Tatoeba Project, https://tatoeba.org)",
+ "licence": "CC-BY 2.0 FR (Tatoeba); attribution kept per sentence pair",
+ "flores_english_sentences": 1004,
+ "languages": {
+  "afr": {
+   "manythings_file": "afr-eng.zip",
+   "raw_pairs": 1084,
+   "clean_pairs": 1083,
+   "removed": {
+    "malformed": 0,
+    "empty": 0,
+    "identical": 0,
+    "length_ratio": 0,
+    "duplicate": 1
+   },
+   "mean_english_words": 5.7,
+   "english_sentences_also_in_flores": 0,
+   "flores_pairs_already_in_project": 1004
+  },
+  "arb": {
+   "manythings_file": "ara-eng.zip",
+   "raw_pairs": 12574,
+   "clean_pairs": 12556,
+   "removed": {
+    "malformed": 0,
+    "empty": 0,
+    "identical": 0,
+    "length_ratio": 18,
+    "duplicate": 0
+   },
+   "mean_english_words": 5.7,
+   "english_sentences_also_in_flores": 0,
+   "flores_pairs_already_in_project": 1004
+  },
+  "kab": {
+   "manythings_file": "kab-eng.zip",
+   "raw_pairs": 68113,
+   "clean_pairs": 68068,
+   "removed": {
+    "malformed": 0,
+    "empty": 0,
+    "identical": 0,
+    "length_ratio": 43,
+    "duplicate": 2
+   },
+   "mean_english_words": 5.3,
+   "english_sentences_also_in_flores": 0,
+   "flores_pairs_already_in_project": 1004
+  },
+  "nus": {
+   "manythings_file": "nus-eng.zip",
+   "raw_pairs": 1860,
+   "clean_pairs": 1858,
+   "removed": {
+    "malformed": 0,
+    "empty": 0,
+    "identical": 0,
+    "length_ratio": 1,
+    "duplicate": 1
+   },
+   "mean_english_words": 4.5,
+   "english_sentences_also_in_flores": 0,
+   "flores_pairs_already_in_project": 1004
+  },
+  "fra": {
+   "manythings_file": "fra-eng.zip",
+   "raw_pairs": 240521,
+   "clean_pairs": 240325,
+   "removed": {
+    "malformed": 0,
+    "empty": 0,
+    "identical": 1,
+    "length_ratio": 38,
+    "duplicate": 157
+   },
+   "mean_english_words": 6.1,
+   "english_sentences_also_in_flores": 0,
+   "flores_pairs_already_in_project": 1004
+  }
+ }
+}

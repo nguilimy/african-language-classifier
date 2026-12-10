@@ -1,0 +1,645 @@
+{
+ "amh": {
+  "language": "amh",
+  "voice": "MMS-TTS",
+  "browser_voice": "am",
+  "sentences": 2,
+  "seconds_per_sentence": 4.11,
+  "audio_seconds": 18.7,
+  "round_trip_cer": 0.1504,
+  "example": {
+   "text": "ሚውቴሽን አዲስ የዘረመል ልዩነትን ይጨምራል ፣ እናም ምርጫው ከተገለፀው የልዩነት ገንዳ ውስጥ ያስወግደዋል።",
+   "heard": "ሚውቴሽን አዲስ የዘረመል ልዩነትን ይጨምራል እናም መቻው ከተገለጸው የልዩነት ገንዳ ውስጥ ያስወግደዋል"
+  }
+ },
+ "hau": {
+  "language": "hau",
+  "voice": "MMS-TTS",
+  "browser_voice": "ha",
+  "sentences": 2,
+  "seconds_per_sentence": 7.37,
+  "audio_seconds": 25.2,
+  "round_trip_cer": 0.0613,
+  "example": {
+   "text": "Maye gurbi yana ƙara sabon bambancin kwayoyin, kuma zaɓi ya cire shi daga tafkin bambancin da aka bayyana.",
+   "heard": "ma ya gurɓi yana ƙara sabon bambancin kwayoyin kuma zaɓi ya cire shi daga tafkin bambancin da aka bayana"
+  }
+ },
+ "ibo": {
+  "language": "ibo",
+  "voice": null,
+  "browser_voice": "ig"
+ },
+ "kin": {
+  "language": "kin",
+  "voice": "MMS-TTS",
+  "browser_voice": "rw",
+  "sentences": 2,
+  "seconds_per_sentence": 3.64,
+  "audio_seconds": 16.9,
+  "round_trip_cer": 0.0535,
+  "example": {
+   "text": "Guhinduka byongera impinduka y’isano ndanga nshya, kandi guhitamo kubikuraho mu give cy’impinduka zigaragara.",
+   "heard": "guhinduka byongeye impinduka y'iisano ndanganshya kandi guyitamo kubikuraho mu give cy'impinduka zigaragara"
+  }
+ },
+ "run": {
+  "language": "run",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 3.13,
+  "audio_seconds": 13.6,
+  "round_trip_cer": 0.0964,
+  "example": {
+   "text": "Ihindagurika ryongeyeko karemano nshasha, hama icagurwa riyrikuramwo mu mugwi wa karemano ziboneka.",
+   "heard": "iyindagurika agiyongerye ko karemano shasha ama icahagurwa ariyikuramwo mu mugwi wa karemano ziboneka"
+  }
+ },
+ "lin": {
+  "language": "lin",
+  "voice": null,
+  "browser_voice": "ln"
+ },
+ "lug": {
+  "language": "lug",
+  "voice": "MMS-TTS",
+  "browser_voice": "lg",
+  "sentences": 2,
+  "seconds_per_sentence": 3.55,
+  "audio_seconds": 17.9,
+  "round_trip_cer": 0.064,
+  "example": {
+   "text": "Okuzibira kuleetawo enjawukana empya, era okusaunsulamu kukijayo muebyo ebiragidwa mu kuzibira.",
+   "heard": "okuzibira kuleeta w'enjawuka n'empya era okusamusubamu kukijayiro mw ebyo ebiragiddwa mu kuzibira"
+  }
+ },
+ "orm": {
+  "language": "orm",
+  "voice": "MMS-TTS",
+  "browser_voice": "om",
+  "sentences": 2,
+  "seconds_per_sentence": 3.39,
+  "audio_seconds": 16.5,
+  "round_trip_cer": 0.1,
+  "example": {
+   "text": "Muuteshiniin garaagarummaa sanyiitti dabala, akkasumas filannoon kuufama sanyiiwwan adda addaa ibsaman keessaa isa baasa.",
+   "heard": "muuta ishiniin garaagarummaa sanyiitti dabala akkasumas lanna'um kuufama sanyiiwwan adda addaa ibsoman keessaa isa baasa"
+  }
+ },
+ "sna": {
+  "language": "sna",
+  "voice": "MMS-TTS",
+  "browser_voice": "sn",
+  "sentences": 2,
+  "seconds_per_sentence": 3.45,
+  "audio_seconds": 15.9,
+  "round_trip_cer": 0.0829,
+  "example": {
+   "text": "Kushanduka kunowedzera kusiyana kegenetics, uye sarudzo inoibvisa kubva padziva remusiyano wechiratidzo.",
+   "heard": "kushanduka kunowedzera musiyano yakekenetidsi uye sarudzo inoibvisa kubva padziva remusiyano wechiratidzo"
+  }
+ },
+ "swa": {
+  "language": "swa",
+  "voice": "MMS-TTS",
+  "browser_voice": "sw",
+  "sentences": 2,
+  "seconds_per_sentence": 3.41,
+  "audio_seconds": 15.5,
+  "round_trip_cer": 0.045,
+  "example": {
+   "text": "Mabadiliko huongeza tofauti za kimaumbile, na uchaguzi huyaondoa katika mkusanyiko wa tofauti zilizoonyeshwa.",
+   "heard": "mabadiliko huongeza tofauti zake maumbile na uchaguzi huyaondoa katika mkusanyiku wa tofauti zilizoonyeshwa"
+  }
+ },
+ "yor": {
+  "language": "yor",
+  "voice": "MMS-TTS",
+  "browser_voice": "yo",
+  "sentences": 2,
+  "seconds_per_sentence": 3.7,
+  "audio_seconds": 17.1,
+  "round_trip_cer": 0.1988,
+  "example": {
+   "text": "Àṣìṣe tí o wáyé ṣe àfikún àti ìyípadà sí ìmọ̀ orírùn, nígbàtí ìyàsọ́tọ̀ sì yọ ọ́ kúrò nínú agbami ìyípadà.",
+   "heard": "aṣìṣe tí ó wáyé ṣe afikún àti ìye padà sí ìmọ̀ rírùn nígbà tí ìyà sọ́tọ̀ sì yọ ọ́ kúrò inú agba mi iye padà"
+  }
+ },
+ "xho": {
+  "language": "xho",
+  "voice": null,
+  "browser_voice": "xh"
+ },
+ "ewe": {
+  "language": "ewe",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 6.39,
+  "audio_seconds": 28.6,
+  "round_trip_cer": 0.1206,
+  "example": {
+   "text": "Domenyiŋusẽfianu ƒe tɔtrɔ hea vovototo yeye dena nuwo alo amehawo ƒe nɔnɔme me, eye tiatia ɖenɛ ɖa le vovototo si woɖena fiana ƒe ha me.",
+   "heard": "ɖo menyi ŋuse fia nu ƒe tɔtrɔ̃ hea vovototo yeye dena nuwo alo amehawo ƒe nɔnɔme me eye tiatia ɖenɛ ɖa le vovototo si woɖena fiana ƒe ha me"
+  }
+ },
+ "sot": {
+  "language": "sot",
+  "voice": null,
+  "browser_voice": "st"
+ },
+ "tsn": {
+  "language": "tsn",
+  "voice": null,
+  "browser_voice": "tn"
+ },
+ "som": {
+  "language": "som",
+  "voice": "MMS-TTS",
+  "browser_voice": "so",
+  "sentences": 2,
+  "seconds_per_sentence": 5.24,
+  "audio_seconds": 23.9,
+  "round_trip_cer": 0.0826,
+  "example": {
+   "text": "Miyuutayshanku waxa uu soo saara nooc cusub oo hiddeside ah, doorashaduna waxay ka sii kaxaysaa berkedaas hiddesideyaasha aha.",
+   "heard": "miyutay shanku waxaa uu soo saaraa noo cusub oo iddasida ah doorashadduna waxay ka sii kaxaysaa berkadaas idda sidayaasha aha"
+  }
+ },
+ "tir": {
+  "language": "tir",
+  "voice": "MMS-TTS",
+  "browser_voice": "ti",
+  "sentences": 2,
+  "seconds_per_sentence": 3.88,
+  "audio_seconds": 13.6,
+  "round_trip_cer": 0.4082,
+  "example": {
+   "text": "ምዩቴሽን ሓዱሽ ልውውጥ ዘምፀአን ብምረፃ ካብቲ ለውጢ ንክውገድ ይገብር።",
+   "heard": "ኔቲ ዩሽን ሓድሽ ልዉት ዘምጻን ብመረጻ ካብቲ ለውትን ኽገድ ይገብን"
+  }
+ },
+ "twi": {
+  "language": "twi",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 3.81,
+  "audio_seconds": 17.7,
+  "round_trip_cer": 0.2686,
+  "example": {
+   "text": "Mutation de genetic variation foforo bɛka ho, na sɛlɛkhyin yi no fi pool of expressed variation no mu.",
+   "heard": "hudateon de dene ti areateɛn foforo bɛka ho na asarekyin yi no fi poa apirisa de areateon no mu"
+  }
+ },
+ "wol": {
+  "language": "wol",
+  "voice": null,
+  "browser_voice": "wo"
+ },
+ "zul": {
+  "language": "zul",
+  "voice": null,
+  "browser_voice": "zu"
+ },
+ "afr": {
+  "language": "afr",
+  "voice": null,
+  "browser_voice": "af"
+ },
+ "aka": {
+  "language": "aka",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 4.14,
+  "audio_seconds": 17.0,
+  "round_trip_cer": 0.2262,
+  "example": {
+   "text": "Nsesaeԑ de ‘genetic variation’ foforɔ bi ka ho, ԑnna ne yie yi no firi ‘expressed variation’ no mu.",
+   "heard": "esɛsaee de gyɛne ti areateɛn foforɔ bi ka ho na ne yie ye no firi aprisad areateɛn no mu"
+  }
+ },
+ "bam": {
+  "language": "bam",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 3.41,
+  "audio_seconds": 14.9,
+  "round_trip_cer": 0.1297,
+  "example": {
+   "text": "Yɛlɛmali be farikolo dilan na yɛlɛmali kura farakan, ani sugandili b'a bɔ kɛnɛkantaw yɛlɛmali kulu cɛla.",
+   "heard": "yɛlɛnmali bɛ farikolo dila na yɛlɛnmali kura farakan ani sugɔ diliba bɔ kɛnɛkantaw yɛlɛmali kulu caya"
+  }
+ },
+ "bem": {
+  "language": "bem",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 5.06,
+  "audio_seconds": 24.8,
+  "round_trip_cer": 0.0476,
+  "example": {
+   "text": "Ukwalula kwa nsandesande sha mfyalo kulalundako umusango naumbi, elyo ukusalulula kulaufumyako ku musango wa mfyalo iyasokololwa.",
+   "heard": "ukwalula kwa nsande sande sha mu fyalo ukulalundako umusango na umbi e lyo ukusalulula kulaufumyako pu musango wa mufyalo iyasokololwa"
+  }
+ },
+ "tzm": {
+  "language": "tzm",
+  "voice": null,
+  "browser_voice": null
+ },
+ "knc": {
+  "language": "knc",
+  "voice": null,
+  "browser_voice": null
+ },
+ "nya": {
+  "language": "nya",
+  "voice": "MMS-TTS",
+  "browser_voice": "ny",
+  "sentences": 2,
+  "seconds_per_sentence": 4.88,
+  "audio_seconds": 22.7,
+  "round_trip_cer": 0.055,
+  "example": {
+   "text": "Kusintha kumawonjezera masinthidwe atsopano amtundu, ndipo kusankha kumachotsa chithucho pamadzi a zinthu zosithasitha.",
+   "heard": "kusintha kumawonjezera masinthidwe a tsopano amtundu ndipo kusankha kumachotsa chithucho pamadzi a zinthu zosithasitha"
+  }
+ },
+ "cjk": {
+  "language": "cjk",
+  "voice": null,
+  "browser_voice": null
+ },
+ "dik": {
+  "language": "dik",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 3.89,
+  "audio_seconds": 13.0,
+  "round_trip_cer": 0.3839,
+  "example": {
+   "text": "Guop raan εe rot waar bi la mɛ̈t rot thin ku kejal thin",
+   "heard": "gup raan aröt wäär bel amɛ̈r röt thïŋ ku kejath thiŋ"
+  }
+ },
+ "dyu": {
+  "language": "dyu",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 3.66,
+  "audio_seconds": 14.9,
+  "round_trip_cer": 0.3216,
+  "example": {
+   "text": "Yèlèmali ya ka falenfin sugu wèrè fara kasôrô gnanawôlôman ka tiguè kabô dalan sugu wèrè la.",
+   "heard": "jama liya ka falefin sugu woro fara ka sɛ lanama ka tigi ka bɔn dagan sugu wɔrɔra"
+  }
+ },
+ "fon": {
+  "language": "fon",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 3.51,
+  "audio_seconds": 17.9,
+  "round_trip_cer": 0.3446,
+  "example": {
+   "text": "Nùkɔn yiyi mɛ ɔ‚ kùn devó wa bɛ nù ɖelɛ bɔ ɖiɖɛ hwenu ɔ‚ ye wan cān kùn ɖelɛ si ɖe ye ɖexlɛ ɖayi ɔ.",
+   "heard": "tɔn yiyí mɛ ɔ́ kí d'évo wa bɔ ényí ɖe lɛ́ bɔ ɖiɖɛ hwenu ɔ́ yě wǎn cí kɛ́nɖé ɛ sidé yěɖé xlɛ́ ɖ'ayi ɔ"
+  }
+ },
+ "kbp": {
+  "language": "kbp",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 3.47,
+  "audio_seconds": 14.2,
+  "round_trip_cer": 0.1512,
+  "example": {
+   "text": "Kɩlɛɣzʋʋ sɔzʋʋ calɩm taa lɛɣzʋʋ kɩfam, nɛ tɔzɩtʋ ñalɩzɩɣ-pʋ hɔɔlʋʋ ŋgʋ kɩ-taa kɩwɩlɩɣ kɩ-tɩ yɔ.",
+   "heard": "kɩlɛɣzɩʋ sɔsʋʋ calɩm taa laɣzʋʋ kɩfam nɛ tɔzʋtʋ ñalɩzɩɣ pʋ hɔɔlʋʋ ŋgʋ́ kɩ-taa kʋwɩlɩɣ kɛ-tɩ yɔ"
+  }
+ },
+ "kea": {
+  "language": "kea",
+  "voice": null,
+  "browser_voice": null
+ },
+ "kab": {
+  "language": "kab",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 3.46,
+  "audio_seconds": 14.4,
+  "round_trip_cer": 0.1807,
+  "example": {
+   "text": "Tiḍermas rnant-d abeddel ajini, ma d afran yettekkses-it seg unaw n ubeddel εinani.",
+   "heard": "tiḍeṛmas hnan ted abedd laǧini ma tafran ittekkessit seg unawen ubeddlinani"
+  }
+ },
+ "kam": {
+  "language": "kam",
+  "voice": null,
+  "browser_voice": null
+ },
+ "kon": {
+  "language": "kon",
+  "voice": null,
+  "browser_voice": null
+ },
+ "kik": {
+  "language": "kik",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 3.58,
+  "audio_seconds": 13.6,
+  "round_trip_cer": 0.1093,
+  "example": {
+   "text": "Mutation yongereire ũingĩ wa genes njerũ na irutĩtwo kuuma gĩkundi kĩa iria nyonanie.",
+   "heard": "mũtaatio nĩongereire ũingĩ wa genese njĩrũ na irutĩtwo kuuma gĩkundi kĩa iria nyonanie"
+  }
+ },
+ "kmb": {
+  "language": "kmb",
+  "voice": null,
+  "browser_voice": null
+ },
+ "lua": {
+  "language": "lua",
+  "voice": null,
+  "browser_voice": null
+ },
+ "luo": {
+  "language": "luo",
+  "voice": null,
+  "browser_voice": null
+ },
+ "plt": {
+  "language": "plt",
+  "voice": "MMS-TTS",
+  "browser_voice": "mg",
+  "sentences": 2,
+  "seconds_per_sentence": 3.2,
+  "audio_seconds": 17.0,
+  "round_trip_cer": 0.1182,
+  "example": {
+   "text": "Manampy fiovaovana ara-pototarazo vaovao ny fiovan'ny fototarazo, ary manaisotra izany amin’ireo fitambaran'ny fiovaovana miseho ny fifantenana.",
+   "heard": "manampy fiovovana ara-pototara azo vaovao ny fiovan'ny fotitaraazo ary mandaisy to izany amin'ireo fitambaran'ny fiovaovana misehony fifantenana"
+  }
+ },
+ "mos": {
+  "language": "mos",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 4.07,
+  "audio_seconds": 17.3,
+  "round_trip_cer": 0.1724,
+  "example": {
+   "text": "Toeenga paasda tekre zɛn paalga, la bõn-buud tũusg yãkda yẽ gẽne tekre nega sẽn n puka sʋka.",
+   "heard": "toeenga paasda tekre zẽn paalga la bõn-buud tũusg yãkda yẽ gẽne tekre negasẽn n puka sʋka"
+  }
+ },
+ "fuv": {
+  "language": "fuv",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 3.49,
+  "audio_seconds": 14.6,
+  "round_trip_cer": 0.0678,
+  "example": {
+   "text": "Seduturgo do bedda sabon genetic daban daban, be subtugo do itta dum daga je pool je be vurtini daban daban.",
+   "heard": "seduturgo do bedda sabon genetic daban daban be suttugo do itta dum daga je pooje ɓe urtini daban daban"
+  }
+ },
+ "pcm": {
+  "language": "pcm",
+  "voice": "MMS-TTS",
+  "browser_voice": null
+ },
+ "nus": {
+  "language": "nus",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 4.36,
+  "audio_seconds": 19.5,
+  "round_trip_cer": 0.2135,
+  "example": {
+   "text": "Liom duɔ̱ɔ̱rä la ji̱i̱n mi̱ dɔ̱ŋ ɛ no̱o̱ŋɛ, kä mi̱ caa jicdɛ liny laa bëë raar kä tuŋ in göl in caa nyoth.",
+   "heard": "luöŋ duɔ̱ɔ̱rä la jiin mi dɔ̱ŋ a noɔ̱ŋɛ kä mi ca jirɛ liny la bëë raa kä tuŋ in göt in ca nyoth"
+  }
+ },
+ "sag": {
+  "language": "sag",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 4.6,
+  "audio_seconds": 19.6,
+  "round_trip_cer": 0.142,
+  "example": {
+   "text": "sänzëmä a za fini gbian ngo ti génétique na sorongo ye na zi ye na ya ti pool ti gbian ngo ye so a tene.",
+   "heard": "nzem aza fini gbion ngo ti gbene tipena sorongo ye na zi ye na ya ti pot ti gbio ngo ye so atene"
+  }
+ },
+ "nso": {
+  "language": "nso",
+  "voice": null,
+  "browser_voice": "nso"
+ },
+ "ssw": {
+  "language": "ssw",
+  "voice": null,
+  "browser_voice": null
+ },
+ "taq": {
+  "language": "taq",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 4.74,
+  "audio_seconds": 18.0,
+  "round_trip_cer": 0.2934,
+  "example": {
+   "text": "Isata ameskel n ăniheɣ amaẓli yeynayen n ăniheɣ , d ad –tet-yekkes asekni deɣ ăggayt ta ful iga awal.",
+   "heard": "isatameskel n-ăniheɣ ămmăẓlii nayănnăn i erăd attet i-ikkes asiknidăɣ ăggay taful-idărawăn"
+  }
+ },
+ "tum": {
+  "language": "tum",
+  "voice": null,
+  "browser_voice": null
+ },
+ "umb": {
+  "language": "umb",
+  "voice": null,
+  "browser_voice": null
+ },
+ "tso": {
+  "language": "tso",
+  "voice": "MMS-TTS",
+  "browser_voice": null,
+  "sentences": 2,
+  "seconds_per_sentence": 4.4,
+  "audio_seconds": 22.7,
+  "round_trip_cer": 0.1255,
+  "example": {
+   "text": "Ku hundzuka ka swiaki swa xitekela ku engetela ku hambana ka xitekela, naswona ku hlawula ku swi susa eka mpfangano wa ku hamabana lowu nga tirhisiwa.",
+   "heard": "kuhundzuka kaso yake sva xitekela kuyengetela kuhambana ka xitekela na sona kuhlawula kuswitshusake ka mpfanganu wa kuhamabana lowu mungakehisiwa"
+  }
+ },
+ "arz": {
+  "language": "arz",
+  "voice": "MMS-TTS",
+  "browser_voice": "ar",
+  "sentences": 2,
+  "seconds_per_sentence": 4.52,
+  "audio_seconds": 20.3,
+  "round_trip_cer": 0.0987,
+  "example": {
+   "text": "الطفرة بتضيف تنوع جيني جديد، بس الانتقاء بيزيلها من تجميعة الاختلافات التعبيريّة.",
+   "heard": "لطفرة بطضيف تنوع جين الجديدي بس الانتقاء بيزيلها من تجميعة الاختلافات التعبيرية"
+  }
+ },
+ "acm": {
+  "language": "acm",
+  "voice": "MMS-TTS",
+  "browser_voice": "ar",
+  "sentences": 2,
+  "seconds_per_sentence": 5.42,
+  "audio_seconds": 22.8,
+  "round_trip_cer": 0.0577,
+  "example": {
+   "text": "تضيف الطفرة اختلافات وراثيّة جديدة، ويزيلها الانتقاء من تجميعة الاختلافات التعبيرية.",
+   "heard": "تليف الطفرة اختلافات ورافية جديدة ويزيلها الانتقاء من تجميعة الاختلافات التعبيرية"
+  }
+ },
+ "arb": {
+  "language": "arb",
+  "voice": "MMS-TTS",
+  "browser_voice": "ar",
+  "sentences": 2,
+  "seconds_per_sentence": 4.89,
+  "audio_seconds": 22.1,
+  "round_trip_cer": 0.0714,
+  "example": {
+   "text": "تضيف الطفرة اختلافات وراثيّة جديدة، ويزيلها الانتقاء من تجميعة الاختلافات التعبيريّة.",
+   "heard": "تليف الطفرة اختلافات ورافية جديدة ويزيلها الانتقاء من تجميعة الاختلافات التعبيرية"
+  }
+ },
+ "ary": {
+  "language": "ary",
+  "voice": "MMS-TTS",
+  "browser_voice": "ar",
+  "sentences": 2,
+  "seconds_per_sentence": 4.97,
+  "audio_seconds": 20.1,
+  "round_trip_cer": 0.1528,
+  "example": {
+   "text": "الطفرة كتزيد تنوع جيني جديد، والانتخاب تيحيدها من مجموعة النوع اللي كانت.",
+   "heard": "طفرت كتزيدي تنوع جيني الجديد والانتخابة حيدها من مجموعة نوع اللي كان"
+  }
+ },
+ "ars": {
+  "language": "ars",
+  "voice": "MMS-TTS",
+  "browser_voice": "ar",
+  "sentences": 2,
+  "seconds_per_sentence": 4.86,
+  "audio_seconds": 22.1,
+  "round_trip_cer": 0.0714,
+  "example": {
+   "text": "تضيف الطفرة اختلافات وراثيّة جديدة، ويزيلها الانتقاء من تجميعة الاختلافات التعبيريّة.",
+   "heard": "تليف الطفرة اختلافات ورافية جديدة ويزيلها الانتقاء من تجميعة الاختلافات التعبيرية"
+  }
+ },
+ "apc": {
+  "language": "apc",
+  "voice": "MMS-TTS",
+  "browser_voice": "ar",
+  "sentences": 2,
+  "seconds_per_sentence": 4.91,
+  "audio_seconds": 20.8,
+  "round_trip_cer": 0.1259,
+  "example": {
+   "text": "بتضيف الطفرة تباين جيني جديد، وبيشيلها الاختيار من مجموعة التباين الواضح.",
+   "heard": "موطعيف الطفرة تبين جين جديدي وبيشيلها الاختيار من نجموعة التبين الواضح"
+  }
+ },
+ "ajp": {
+  "language": "ajp",
+  "voice": "MMS-TTS",
+  "browser_voice": "ar",
+  "sentences": 2,
+  "seconds_per_sentence": 4.27,
+  "audio_seconds": 18.1,
+  "round_trip_cer": 0.1556,
+  "example": {
+   "text": "ضافت الطفرة تنوع جيني جديد ، وبشيلها التحديد من مجموعة الاختلاف المعبر عنه.",
+   "heard": "ضفط الطفرة تنوع جين جديدي وبشيلها تحديد من مجموعة الاختلاف المعبر عنه"
+  }
+ },
+ "acq": {
+  "language": "acq",
+  "voice": "MMS-TTS",
+  "browser_voice": "ar",
+  "sentences": 2,
+  "seconds_per_sentence": 4.81,
+  "audio_seconds": 21.6,
+  "round_trip_cer": 0.0764,
+  "example": {
+   "text": "تضيف الطفرة اختلافات وراثيّة جديدة، ويزيلها الانتقاء من تجميعة الاختلافات التعبيريّة.",
+   "heard": "تليف الطفرة اختلافات ورافية جديدة ويزيلها الانتقاء من تجميعة الاختلافات التعبيرية"
+  }
+ },
+ "aeb": {
+  "language": "aeb",
+  "voice": "MMS-TTS",
+  "browser_voice": "ar",
+  "sentences": 2,
+  "seconds_per_sentence": 4.88,
+  "audio_seconds": 22.3,
+  "round_trip_cer": 0.0779,
+  "example": {
+   "text": "تزيد الطفرة اختلافات وراثيّة جديدة، وينحيها الانتقاء من تجميعة الاختلافات التعبيريّة.",
+   "heard": "أزيد الطفرة اختلافات ورافية جديدة وينحيه الانتقاء من تجميعة الاختلافات التعبيرية"
+  }
+ },
+ "eng": {
+  "language": "eng",
+  "voice": "MMS-TTS",
+  "browser_voice": "en",
+  "sentences": 2,
+  "seconds_per_sentence": 3.07,
+  "audio_seconds": 14.3,
+  "round_trip_cer": 0.05,
+  "example": {
+   "text": "Mutation adds new genetic variation, and selection removes it from the pool of expressed variation.",
+   "heard": "musatian adds new genetic variation and selection removes it from the pool of expressed variation"
+  }
+ },
+ "fra": {
+  "language": "fra",
+  "voice": "MMS-TTS",
+  "browser_voice": "fr",
+  "sentences": 2,
+  "seconds_per_sentence": 3.8,
+  "audio_seconds": 17.0,
+  "round_trip_cer": 0.0324,
+  "example": {
+   "text": "La mutation ajoute une nouvelle variation génétique, et la sélection l'enlève de la réserve des variations exprimées.",
+   "heard": "la mutation ajoute une nouvelle variation génétique et la sélection l'enlève de la réserve des variations exprimées"
+  }
+ }
+}

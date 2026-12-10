@@ -100,13 +100,30 @@ class Translator:
             _save_to_cache(key, self.cache[key])
         return self.cache[key]
 
-    def _translate(self, sentences: list[str], src: str) -> list[str]:
+    def translate(self, text: str, src_lang: str, tgt_lang: str, max_sentences: int = 12) -> dict:
+        """Any project language to any other (voice translator). Used only there: to_english() is unchanged.
+
+        {"text": translation, "partial": True if the text was cut to its first `max_sentences` sentences}.
+        """
+        text = text.strip()
+        src, tgt = nllb_code(src_lang), nllb_code(tgt_lang)
+        if not text:
+            return {"text": "", "partial": False}
+        if src is None or tgt is None:
+            raise ValueError("NLLB-200 has no code for this language")
+        if src == tgt:
+            return {"text": text, "partial": False}
+        sentences = _split_sentences(text) or [text]
+        out = self._translate(sentences[:max_sentences], src, tgt)
+        return {"text": " ".join(out), "partial": len(sentences) > max_sentences}
+
+    def _translate(self, sentences: list[str], src: str, tgt: str = "eng_Latn") -> list[str]:
         import torch
 
         with self.lock, torch.no_grad():
             self.tokenizer.src_lang = src
             batch = self.tokenizer(sentences, return_tensors="pt", padding=True, truncation=True, max_length=200)
-            out = self.model.generate(**batch, forced_bos_token_id=self.tokenizer.convert_tokens_to_ids("eng_Latn"),
+            out = self.model.generate(**batch, forced_bos_token_id=self.tokenizer.convert_tokens_to_ids(tgt),
                                       max_new_tokens=160, num_beams=2)
         return self.tokenizer.batch_decode(out, skip_special_tokens=True)
 

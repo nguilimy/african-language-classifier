@@ -722,3 +722,58 @@ nav a.active { color: var(--primary); }
 .voice-level { width: 90px; height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .voice-level[hidden] { display: none; }
 .voice-level i { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-2)); transform-origin: left; transform: scaleX(0); transition: transform .08s linear; }
+
+/* ========================================================================== voice translator page */
+.vt-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; align-items: end; }
+.vt-swap { margin-bottom: 4px; }
+.vt-pane { display: flex; flex-direction: column; gap: 14px; }
+.vt-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
+.vt-head h3 { margin: 0; }
+.vt-head .chip { font-size: .76rem; }
+.vt-mic { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.vt-mic audio { height: 36px; max-width: 100%; flex: 1 1 220px; }
+.vt-mic audio[hidden] { display: none; }
+.vt-rec.recording { background: #dc2626; border-color: #dc2626; color: #fff; }
+.vt-rec.recording::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: live 1.4s infinite; }
+.vt-rec.recording svg.icon { display: none; }
+.vt-status { color: var(--text-2); font-size: .88rem; line-height: 1.5; min-height: 1.4em; }
+.vt-status:empty { display: none; }
+.vt-status svg.icon { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+.vt-status.good svg.icon { color: var(--good); }
+.vt-status.warn { color: var(--warn); }
+.vt-status.bad { color: var(--bad); }
+.vt-status .spinner { margin-right: 6px; color: var(--primary); }
+.vt-detected { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--primary-soft); }
+.vt-detected svg.icon { width: 17px; height: 17px; vertical-align: -3px; margin-right: 4px; color: var(--primary); }
+.vt-detected.uncertain { background: var(--warn-soft); }
+.vt-detected.uncertain svg.icon { color: var(--warn); }
+.vt-warn { color: var(--warn); font-size: .86rem; margin-top: 4px; }
+.vt-detected .chips { align-items: center; }
+button.chip { cursor: pointer; font: inherit; font-size: .8rem; }
+button.chip:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+button.chip:disabled { opacity: .5; cursor: not-allowed; }
+.vt-pane textarea { min-height: 140px; font-size: 1.02rem; }
+.vt-actions .btn { padding: 9px 15px; font-size: .9rem; gap: 7px; }
+.vt-actions .btn svg.icon { width: 17px; height: 17px; }
+.vt-result { flex: 1; min-height: 140px; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 6%, var(--surface-2)), var(--surface-2)); border-left: 4px solid var(--primary); }
+.vt-translation { margin: 0; font-size: 1.12rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vt-empty { margin: auto 0; }
+.vt-loading { color: var(--text-2); font-size: .9rem; }
+.vt-loading .spinner { color: var(--primary); margin-right: 6px; }
+.vt-result .skeleton { height: 14px; }
+.vt-error { color: var(--bad); }
+.vt-error svg.icon { width: 16px; height: 16px; vertical-align: -3px; }
+.vt-coverage summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.vt-coverage summary::-webkit-details-marker { display: none; }
+.vt-coverage summary::before { content: "▸"; color: var(--primary); transition: transform .2s; }
+.vt-coverage[open] summary::before { transform: rotate(90deg); }
+.vt-coverage .table-wrap { margin-top: 14px; max-height: 460px; }
+.vt-coverage td svg.icon { width: 14px; height: 14px; vertical-align: -2px; }
+.vt-coverage td.muted, .vt-coverage td:last-child { white-space: normal; min-width: 200px; font-size: .84rem; }
+.vt-credits { font-size: .82rem; margin: 12px 0 0; }
+@media (max-width: 640px) {
+  .vt-bar { grid-template-columns: 1fr; }
+  .vt-swap { justify-self: center; transform: rotate(90deg); margin: 0; }
+  .vt-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
