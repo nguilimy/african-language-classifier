@@ -14,6 +14,8 @@
 # HTTPS certificates are kept on a small separate disk (1 GB, about $0.08 a month) that moves from the old server to
 # the new one at every -Update. Without it each new server asked Let's Encrypt for a new certificate, and Let's Encrypt
 # gives only 5 per name per week: after a few deploys in a row the site was left without HTTPS.
+# With an email address (-Email, or the ACME_EMAIL environment variable / GitHub secret) ZeroSSL is a second,
+# separate certificate provider, used when Let's Encrypt refuses. The address is only sent to the server and ZeroSSL.
 #
 # How it works: the server (Amazon Linux 2023) installs Docker, clones this project from GitHub and builds the
 # Dockerfile itself (the models are downloaded into the image there), so nothing large is uploaded from this PC and
@@ -26,6 +28,7 @@ param(
     [string]$Name = "african-language-classifier",
     [string]$Repo = "",
     [string]$Domain = "",
+    [string]$Email = $env:ACME_EMAIL,
     [switch]$Update,
     [switch]$Stop,
     [switch]$Start,
@@ -145,6 +148,23 @@ $ami = "$(Invoke-Aws ssm get-parameters --names /aws/service/ami-amazon-linux-la
 if ($Domain) {
     # Caddy answers on ports 80/443 for the name, gets a free Let's Encrypt certificate and forwards to the app.
     # Its data (the certificate) goes on the certificate disk, attached by this script once the old server is gone.
+    $issuers = if ($Email) { @"
+		issuer acme {
+			email $Email
+		}
+		issuer acme {
+			dir https://acme.zerossl.com/v2/DV90
+			email $Email
+		}
+"@ } else { "		issuer acme" }
+    $caddyfile = @"
+$Domain {
+	tls {
+$issuers
+	}
+	reverse_proxy lrl:7860
+}
+"@
     $disk = if ($certVol) { "/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_$($certVol -replace '-', '')" } else { "" }
     $runLines = @"
 docker network create web
@@ -159,7 +179,16 @@ if [ -n "`$DISK" ]; then
     CADDY_DATA=/srv/caddy
   fi
 fi
-docker run -d --name caddy --restart always --network web -p 80:80 -p 443:443 -v `$CADDY_DATA:/data caddy:2 caddy reverse-proxy --from $Domain --to lrl:7860
+# Caddy's settings: Let's Encrypt first, then ZeroSSL (needs the email) if Let's Encrypt refuses.
+mkdir -p /srv/caddy-config
+cat > /srv/caddy-config/Caddyfile <<'CADDYFILE'
+$caddyfile
+CADDYFILE
+if docker run --rm -v /srv/caddy-config:/etc/caddy:ro caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then
+  docker run -d --name caddy --restart always --network web -p 80:80 -p 443:443 -v `$CADDY_DATA:/data -v /srv/caddy-config:/etc/caddy:ro caddy:2
+else   # settings refused: the plain proxy, Let's Encrypt only
+  docker run -d --name caddy --restart always --network web -p 80:80 -p 443:443 -v `$CADDY_DATA:/data caddy:2 caddy reverse-proxy --from $Domain --to lrl:7860
+fi
 "@
 } else {
     $runLines = "docker run -d --name lrl --restart always -p 80:7860 -e ALLOW_TRAINING=0 lrl-classifier"

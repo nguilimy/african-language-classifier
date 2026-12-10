@@ -2,7 +2,8 @@
 # changes the app. It runs the same script as by hand: scripts/deploy_aws.ps1 -Update (new server built from GitHub,
 # same address; the site is offline for about 10 minutes while it builds).
 #
-# Needs two repository secrets (Settings -> Secrets and variables -> Actions): AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY.
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions): AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
+# and optionally ACME_EMAIL (an email address for ZeroSSL certificates, used when Let's Encrypt refuses).
 # Run it by hand from the Actions tab ("Run workflow") too.
 name: Deploy to AWS
 
@@ -39,6 +40,7 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       AWS_REGION: eu-north-1
+      ACME_EMAIL: ${{ secrets.ACME_EMAIL }}   # for ZeroSSL, the backup certificate provider (optional)
     steps:
       - uses: actions/checkout@v4
       - name: Rebuild the server and wait until the site answers
